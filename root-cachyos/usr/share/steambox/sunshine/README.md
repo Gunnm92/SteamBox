@@ -3,11 +3,11 @@
 Format de jaquette Moonlight (600×800), référencées par chemin absolu dans
 `apps.json` (voir `scripts/init_sunshine.sh`).
 
-- `desktop-xfce.png` : icône « xfce » de Wolf (Games on Whales,
-  https://github.com/games-on-whales/gow, `apps/xfce/assets/icon.png`),
-  licence MIT, © 2021 ABeltramo — pictogramme d'écran remplacé par la
-  souris XFCE en silhouette blanche (icône `xfce4-logo` du thème Papirus,
-  GPL-3.0).
+- `desktop-plasma.png` : entrée « Bureau Plasma » (bureau KDE Plasma de
+  streaming), même gabarit que les jaquettes Steam, avec le logo Plasma
+  (`plasma-logo-colorful.svg`, kde.org, clipart du logo Plasma) sur un disque
+  clair pour rester lisible. Remplace l'ancienne `desktop-xfce.png` (icône
+  XFCE de Wolf, MIT), retirée depuis la migration v16.
 - `steam-bigpicture.png`, `steam-gamescope.png` : même style (dégradé,
   titre sur deux lignes en Noto Sans) avec le logo Steam — marque de Valve,
   repris de la jaquette `steam.png` de Sunshine (LizardByte, GPL-3.0) ;

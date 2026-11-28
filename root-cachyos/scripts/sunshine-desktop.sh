@@ -61,4 +61,14 @@ fi
 mkdir -p "${HOME}/.config" "${HOME}/.local/share"
 cd "${HOME}" || exit 1
 
+# Panneau (28/11) : le paquet Plasma de l'image n'a pas de layout.js, donc un
+# fichier de configuration neuf ne reçoit que le conteneur bureau (fond
+# d'écran, sans barre). Une seule fois, on reprend la disposition du bureau
+# navigateur si la nôtre n'a pas de panneau.
+STREAM_RC="${HOME}/.config/plasma-org.steambox.stream-appletsrc"
+BROWSER_RC="${HOME}/.config/plasma-org.kde.plasma.desktop-appletsrc"
+if [ -f "${BROWSER_RC}" ] && ! grep -q "plugin=org.kde.panel" "${STREAM_RC}" 2>/dev/null; then
+    cp "${BROWSER_RC}" "${STREAM_RC}"
+fi
+
 exec plasmashell --shell-plugin org.steambox.stream

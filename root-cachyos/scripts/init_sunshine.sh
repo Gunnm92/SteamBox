@@ -139,7 +139,7 @@ if [ ! -f "${CONF_DIR}/apps.json" ]; then
 {
   "env": {},
   "apps": [
-    { "name": "Desktop", "image-path": "/usr/share/steambox/sunshine/desktop-xfce.png",
+    { "name": "Bureau Plasma", "image-path": "/usr/share/steambox/sunshine/desktop-plasma.png",
       "detached": ["/usr/local/bin/scripts/sunshine-desktop.sh"],
       "prep-cmd": [ { "do": "/usr/local/bin/scripts/set-resolution.sh", "undo": "/usr/local/bin/scripts/stop-desktop.sh" } ] },
     { "name": "Steam Big Picture", "detached": ["/usr/local/bin/scripts/steam-bigpicture-launch.sh"], "image-path": "/usr/share/steambox/sunshine/steam-bigpicture.png",
@@ -163,7 +163,7 @@ fi
 # idempotentes appliquées par étape — chacune ne touche QUE ce qui manque,
 # jamais ce que l'utilisateur a personnalisé.
 VERSION_FILE="${CONF_DIR}/.config-version"
-CURRENT_VERSION=15
+CURRENT_VERSION=16
 INSTALLED_VERSION=$(cat "${VERSION_FILE}" 2>/dev/null || echo 1)
 
 if [ "${INSTALLED_VERSION}" -lt 2 ]; then
@@ -454,6 +454,22 @@ if [ "${INSTALLED_VERSION}" -lt 15 ]; then
                 "${CONF_DIR}/apps.json" > "${CONF_DIR}/apps.json.new" \
                 && mv "${CONF_DIR}/apps.json.new" "${CONF_DIR}/apps.json" \
                 && echo "[init_sunshine] migration v15 : bureau Moonlight sous Plasma (sauvegarde .bak-migration-v15)"
+        fi
+    fi
+fi
+
+if [ "${INSTALLED_VERSION}" -lt 16 ]; then
+    # v15 -> v16 (28/11) : l'entrée « Desktop », avec l'icône XFCE héritée de
+    # Wolf, devient « Bureau Plasma » avec la jaquette Plasma. Ne touche QUE
+    # cette entrée.
+    if [ -f "${CONF_DIR}/apps.json" ] && command -v jq >/dev/null 2>&1; then
+        if jq -e '.apps[] | select(.name == "Desktop")' "${CONF_DIR}/apps.json" >/dev/null 2>&1; then
+            cp "${CONF_DIR}/apps.json" "${CONF_DIR}/apps.json.bak-migration-v16"
+            jq --arg n "Bureau Plasma" --arg i "/usr/share/steambox/sunshine/desktop-plasma.png" \
+                '{env, apps: [.apps[] | if .name == "Desktop" then .name = $n | .["image-path"] = $i else . end]}' \
+                "${CONF_DIR}/apps.json" > "${CONF_DIR}/apps.json.new" \
+                && mv "${CONF_DIR}/apps.json.new" "${CONF_DIR}/apps.json" \
+                && echo "[init_sunshine] migration v16 : entrée Desktop renommée « Bureau Plasma » (sauvegarde .bak-migration-v16)"
         fi
     fi
 fi
