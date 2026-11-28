@@ -73,5 +73,6 @@ exec runuser -u arcade -- env -u WAYLAND_DISPLAY -u DISPLAY \
     SELKIES_ENABLE_CURSORS=true SELKIES_USE_BROWSER_CURSORS=true \
     SELKIES_AUDIO_ENABLED=true SELKIES_AUDIO_DEVICE_NAME=selkies.monitor \
     SELKIES_MICROPHONE_ENABLED=false \
+    SELKIES_UI_TITLE=SteamBox \
     "${AUTH[@]}" \
     /opt/selkies/bin/selkies

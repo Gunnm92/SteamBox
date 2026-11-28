@@ -1329,6 +1329,20 @@ RUN chmod +x /usr/local/bin/scripts/*.sh /usr/local/bin/scripts/*.py && \
     ln -sf /usr/local/bin/scripts/steamos-session-select.sh /usr/bin/steamos-session-select && \
     ln -sf /usr/local/bin/scripts/os-session-select.sh /usr/lib/os-session-select
 
+# ── 5b. Bureau navigateur : nom et logo SteamBox (28/11) ─────────────────────
+# Titre de l'onglet : paramètre Selkies SELKIES_UI_TITLE (svc-selkies/run),
+# doc docs.selkies.io/latest/settings. Non documenté par Selkies : le nom de
+# l'application installée (manifest), et les icônes du paquet, réécrits ici.
+# Chemins stables (version épinglée SELKIES_VERSION). Échec = build KO.
+RUN W="$(/opt/selkies/bin/python -c 'import os,selkies;print(os.path.dirname(selkies.__file__)+"/selkies_web")')" && \
+    ICON=/usr/share/steambox/steambox-icon.png && \
+    cp "$ICON" "$W/icon.png" && \
+    cp "$ICON" "$W/icon-512.png" && \
+    /opt/selkies/bin/python -c "from PIL import Image; Image.open('$ICON').convert('RGBA').save('$W/favicon.ico', sizes=[(16,16),(32,32),(48,48),(64,64)])" && \
+    sed -i 's|<title>Selkies</title>|<title>SteamBox</title>|' "$W/index.html" && \
+    /opt/selkies/bin/python -c "import json,sys;p=sys.argv[1];m=json.load(open(p));m['name']=m['short_name']='SteamBox';json.dump(m,open(p,'w'))" "$W/manifest.json" && \
+    { grep -q '<title>SteamBox</title>' "$W/index.html" && grep -q '"name": "SteamBox"' "$W/manifest.json"; } || { echo "FATAL: patch du bureau Selkies non appliqué"; exit 1; }
+
 # ── Lanceurs des AppImage (25/10) : les émulateurs ne sont plus dans l'image.
 # Ils sont installés par AppManager dans ~/Applications (persistant, /config).
 # Chaque lien porte le nom attendu par les scripts de jeux et apps.json ; le
