@@ -374,7 +374,7 @@ RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
       steam \
       sunshine \
       gamemode mangohud lib32-gamemode lib32-mangohud \
-      dbus polkit networkmanager \
+      dbus polkit networkmanager avahi \
       xdg-desktop-portal \
       gamescope \
       libretro \
@@ -1470,9 +1470,10 @@ VOLUME /config
 # network_mode: host, cette directive n'a donc aucun effet — gardée comme
 # inventaire des ports réellement utilisés : 6080 noVNC, 47984/47989/47990
 # Sunshine (HTTPS/HTTP/Web UI), 47998-48000/udp flux vidéo/audio/contrôle,
-# 48010 RTSP. 1337 (decky-loader) retiré de la liste (22/09) : decky
+# 48010 RTSP, 5353/udp mDNS (svc-avahi, découverte Moonlight, 01/12).
+# 1337 (decky-loader) retiré de la liste (22/09) : decky
 # n'écoute que sur 127.0.0.1 (vérifié en direct, ss -ltnp), il n'est
 # joignable que par Steam dans le conteneur, jamais depuis le LAN.
-EXPOSE 6080 47990 47984 47989 47998-48000/udp 48010
+EXPOSE 6080 47990 47984 47989 47998-48000/udp 48010 5353/udp
 
 ENTRYPOINT ["/init"]

@@ -282,6 +282,7 @@ souvent absent sur la ludothèque.
 | Selkies (bureau navigateur, HTTPS auto-signé) | `6080` | aucune par défaut ; `DESKTOP_PASSWORD` active l'authentification basique (identifiant `arcade`) |
 | Sunshine Web UI | `47990` | compte Sunshine (appairage PIN Moonlight) |
 | Flux Moonlight | `47984-48010` | appairage Sunshine |
+| Découverte Moonlight (mDNS, Avahi) | `5353/udp` | aucune (annonce seulement, interface de la route par défaut ou `AVAHI_INTERFACE`) |
 | decky-loader | `1337` | écoute sur `127.0.0.1` uniquement (utilisé par Steam, pas joignable du LAN) |
 
 ## Modèle de sécurité
@@ -339,6 +340,12 @@ Heroic Launcher/            # sauvegarde locale de bibliothèque Heroic (ignoré
 - **Appli de `~/.config/autostart` jamais lancée** → Plasma lit l'autostart
   XDG lui-même ; une AppImage Qt sans greffon Wayland passe en X11
   (`QT_QPA_PLATFORM="wayland;xcb"` dans la session).
+- **SteamBox absent de la liste de Moonlight** (ajout manuel par IP OK) →
+  `svc-avahi` doit tourner et Sunshine loguer « Avahi service … successfully
+  established » ; `avahi-browse -rt _nvstream._tcp` dans le conteneur doit
+  le montrer. Il n'annonce que sur l'interface de la route par défaut
+  (`AVAHI_INTERFACE` pour en choisir une autre), et sans publier d'adresse :
+  l'avahi de l'hôte publie déjà son IP sous son propre nom.
 - **Moonlight : « dongle HDMI requis » dans les logs** → aucune sortie
   branchée sur le GPU du conteneur : Sunshine ne démarre pas sans dongle.
 - **Émulateur Qt (Lichii, Eden…) qui se ferme aussitôt dans Steam gamepadui** →

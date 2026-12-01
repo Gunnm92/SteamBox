@@ -78,6 +78,16 @@ if ! stream_session_env; then
     exit 1
 fi
 
+# Avahi (svc-avahi, dépendance) : s6 le déclare « up » dès le fork, et
+# Sunshine n'essaie de publier qu'une fois, au démarrage (« Failed to create
+# client: Daemon not running » sinon, sans nouvel essai). Attente du socket,
+# non bloquante : sans découverte, l'ajout par IP dans Moonlight marche.
+TIMEOUT=10
+while [ ! -S /run/avahi-daemon/socket ] && [ "${TIMEOUT}" -gt 0 ]; do
+    sleep 0.5
+    TIMEOUT=$((TIMEOUT - 1))
+done
+
 # DualSense USB/IP (ds5-usbip, via le Sunshine de sunshine-ds) : activée par
 # défaut ; repli automatique sur uhid si vhci-hcd n'est pas monté en écriture.
 # Haptiques vers le client : LIBVIRTUALHID_DUALSENSE_HAPTICS_RTP=ip:port dans

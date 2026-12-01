@@ -1,0 +1,26 @@
+#!/command/with-contenv bash
+# Avahi (01/12) : Sunshine publie par lui son service _nvstream._tcp pour
+# que Moonlight découvre la machine tout seul. Sans démon, Sunshine logue
+# « Failed to create client: Daemon not running » et n'annonce rien.
+#
+# Deux réglages imposés par network_mode: host, dans une copie de la conf
+# (/run, régénérée à chaque démarrage) :
+# - allow-interfaces = interface de la route par défaut (br0 sur Unraid,
+#   AVAHI_INTERFACE pour forcer) : sinon il publie sur chaque veth et pont
+#   Docker de l'hôte.
+# - publish-addresses=no : l'avahi de l'hôte (Unraid) publie déjà l'IP du
+#   LAN sous le nom de l'hôte ; le nôtre revendiquait la même IP sous
+#   « SteamBox » (PTR inverse en conflit) et bouclait sur « Host name
+#   conflict » (SteamBox-2, -3…, vu le 01/12). Sunshine publie de toute
+#   façon son propre nom (<hostname>-sunshine.local → IP), résolu sans ça.
+IFACE="${AVAHI_INTERFACE:-$(ip route show default 2>/dev/null | awk '{print $5; exit}')}"
+CONF=/run/avahi-daemon.conf
+sed -e 's/^#\?publish-addresses=.*/publish-addresses=no/' /etc/avahi/avahi-daemon.conf > "${CONF}"
+if [ -n "${IFACE}" ]; then
+    sed -i "s/^#\?allow-interfaces=.*/allow-interfaces=${IFACE}/" "${CONF}"
+else
+    echo "[avahi] aucune route par défaut : publication sur toutes les interfaces"
+fi
+# pid file d'un démon tué sans nettoyer : avahi-daemon refuse de redémarrer.
+rm -f /run/avahi-daemon/pid
+exec avahi-daemon -f "${CONF}"

@@ -38,6 +38,7 @@ facultatives :
 | `GAMES_ROMS_DIR`, `GAMES_BIOS_DIR`, `GAMES_SAVES_DIR` | `$GAMES_DIR/…` | Chaque dossier séparément |
 | `KEYBOARD_LAYOUT`, `KEYBOARD_VARIANT` | `us`, vide | Disposition XKB du clavier Moonlight (ex. `fr` + `mac`), passée au KWin de streaming en `XKB_DEFAULT_LAYOUT`/`XKB_DEFAULT_VARIANT`. Rien n'est écrit dans `kxkbrc` : le bureau navigateur (Selkies) reçoit déjà les caractères tapés et n'a pas de disposition imposée |
 | `STREAM_OUTPUT` | `auto` | Sortie streamée par Sunshine : `auto` (première sortie branchée du GPU, ex. dongle HDMI → DRM + capture KMS + HDR), `headless` (aucune sortie : streaming désactivé), ou un connecteur (`HDMI-A-1`). Le dongle est obligatoire pour Moonlight/Remote Play |
+| `AVAHI_INTERFACE` | route par défaut | Interface où Avahi annonce Sunshine en mDNS (découverte automatique dans Moonlight), ex. `br0` |
 | `DESKTOP_PASSWORD` | vide | Mot de passe du bureau navigateur (Selkies, port 6080, identifiant `arcade`) ; vide = sans authentification |
 | `LANG`, `LANGUAGE` | `en_US.UTF-8` | Langue du bureau, d'EmulationStation et de Sunshine |
 | `GPU_VENDOR` | `auto` | `nvidia` / `amd` / `intel` — choisit l'encodeur Sunshine (nvenc / vaapi) |
