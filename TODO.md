@@ -78,6 +78,13 @@ Validé dans un conteneur d'essai issu de l'image SteamBox (`moonshine-test`).
   `v0.20.0-ds5.3` (02/12), validé : arrêt immédiat avec une WebSocket ouverte.
 - [ ] Haut-parleur de la DualSense dans Longshot : non géré sous Linux
   (`hos_sdl_pad_audio_endpoint` renvoie -1), ticket envoyé avec correctif.
+- [ ] Mineur, moonshine-ds : l'avertissement « Sleep inhibit » (`ServiceUnknown`
+  sur `org.freedesktop.login1`, avec le conseil « groupe moonshine ») revient à
+  chaque démarrage. `check_inhibit` (`src/healthcheck.rs`) interroge logind
+  sans regarder `inhibit_sleep = false`. Or il n'y a pas de logind dans
+  l'image, exprès. Sans effet sur le streaming. Correctif : ne lancer ce
+  contrôle que si `inhibit_sleep` vaut `true`, à mettre dans la prochaine
+  release.
 - [ ] Rappairer Moonlight (certificats propres à Moonshine).
 - [ ] Validation : F1 25, God of War, RIDE 6, un jeu Steam Input, HDR,
   latence (`ds5-usbip/tests/latency/measure.py`), petits bips en jeu comparés à
