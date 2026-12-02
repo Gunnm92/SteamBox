@@ -34,15 +34,15 @@ Petits chantiers à reprendre, à compléter au fur et à mesure.
 ## Passage à moonshine-ds (noté le 02/12)
 
 moonshine-ds = Moonshine + DualSense USB/IP (release
-https://github.com/Gunnm92/moonshine-ds/releases/tag/v0.20.0-ds5.1, détails et
+https://github.com/Gunnm92/moonshine-ds/releases/tag/v0.20.0-ds5.2, détails et
 pièges Docker dans `docs/plan.md` du dépôt moonshine-ds, branche `dualsense`).
 Validé dans un conteneur d'essai issu de l'image SteamBox (`moonshine-test`).
 
-- [ ] Décider pour Steam Input : Unraid n'a pas CUSE, donc pas de manettes
-  virtuelles Steam Input dans le bac à sable de Moonshine. Option A : compiler
-  `cuse.ko` pour le noyau Unraid. Option B : patcher Moonshine (vrai
-  `/dev/uinput` + manettes de l'hôte dans le bac à sable). Vérifier d'abord
-  quels jeux en dépendent.
+- [x] Steam Input sans CUSE (02/12) : option B retenue. moonshine-ds
+  v0.20.0-ds5.2 donne le vrai `/dev/uinput` au bac à sable quand `/dev/cuse`
+  manque, et y fait entrer les manettes virtuelles de Steam. Validé avec
+  Clair Obscur. Il faut seulement que `/dev/uinput` soit accessible au
+  groupe input (déjà fait par `run-test.sh` : `chgrp input` + `chmod 660`).
 - [ ] `prebuilt-fetch` de la release moonshine-ds (à côté de sunshine-ds).
 - [ ] Service `svc-moonshine` (comme `moonshine-ds/test-local/run-test.sh`) :
   second `/proc` monté en root (`mount -t proc proc /run/fullproc`, sinon bwrap
