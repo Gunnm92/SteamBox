@@ -13,6 +13,15 @@
 #   « SteamBox » (PTR inverse en conflit) et bouclait sur « Host name
 #   conflict » (SteamBox-2, -3…, vu le 01/12). Sunshine publie de toute
 #   façon son propre nom (<hostname>-sunshine.local → IP), résolu sans ça.
+#
+# Moonshine (02/12, STREAM_SERVER=moonshine, défaut) publie lui-même par son
+# propre répondeur mDNS : Avahi ne sert qu'à Sunshine.
+# shellcheck source=../../../../scripts/steambox-env.sh
+. /usr/local/bin/scripts/steambox-env.sh
+if [ "${STREAM_SERVER}" != sunshine ]; then
+    echo "[avahi] STREAM_SERVER=${STREAM_SERVER} : Moonshine publie lui-même, Avahi non démarré"
+    exec sleep infinity
+fi
 IFACE="${AVAHI_INTERFACE:-$(ip route show default 2>/dev/null | awk '{print $5; exit}')}"
 CONF=/run/avahi-daemon.conf
 sed -e 's/^#\?publish-addresses=.*/publish-addresses=no/' /etc/avahi/avahi-daemon.conf > "${CONF}"

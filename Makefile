@@ -65,6 +65,12 @@ SUNSHINE_DS_TAG ?= $(shell git ls-remote --tags --refs https://github.com/Gunnm9
 ifneq ($(SUNSHINE_DS_TAG),)
 BUILD_ARGS   += --build-arg SUNSHINE_DS_TAG=$(SUNSHINE_DS_TAG)
 endif
+# Moonshine (serveur de streaming par défaut, 02/12) : release de
+# Gunnm92/moonshine-ds, résolue ici pour la même raison (tags v<moonshine>-ds<n>).
+MOONSHINE_DS_TAG ?= $(shell git ls-remote --tags --refs https://github.com/Gunnm92/moonshine-ds.git 'v*-ds*' 2>/dev/null | sed 's|.*refs/tags/||' | sort -V | tail -1)
+ifneq ($(MOONSHINE_DS_TAG),)
+BUILD_ARGS   += --build-arg MOONSHINE_DS_TAG=$(MOONSHINE_DS_TAG)
+endif
 ifneq ($(PREBUILT_TAG),)
 BUILD_ARGS   += --build-arg PREBUILT_TAG=$(PREBUILT_TAG)
 endif
@@ -189,3 +195,4 @@ help:
 	@echo "  PREBUILT_TAG   $(if $(PREBUILT_TAG),$(PREBUILT_TAG),(derniere release))"
 	@echo "  WINE32_TAG     $(if $(WINE32_TAG),$(WINE32_TAG),(derniere release staging-tkg))"
 	@echo "  ES_REF                      surcharge de make prebuilt ; SUNSHINE_DS_TAG : release sunshine-ds"
+	@echo "  MOONSHINE_DS_TAG            $(if $(MOONSHINE_DS_TAG),$(MOONSHINE_DS_TAG),(derniere release moonshine-ds))"

@@ -1,0 +1,79 @@
+#!/command/with-contenv bash
+# Moonshine (moonshine-ds, 02/12) : serveur de streaming Moonlight par défaut
+# (STREAM_SERVER=moonshine, voir steambox-env.sh). Contrairement à Sunshine,
+# il fait son propre compositeur (une session par client, à sa résolution),
+# son serveur Pulse, sa découverte mDNS et son bac à sable (bubblewrap) :
+# ni KWin de streaming, ni dongle HDMI, ni Avahi, ni setcap. DualSense en
+# USB/IP par vhci-hcd ([stream.control.gamepad] dualsense = "usbip",
+# init_moonshine.sh), droits sur attach/detach ouverts par le oneshot
+# init-sunshine-ds-vhci (archive sunshine-ds). Essai validé dans le conteneur
+# moonshine-test (moonshine-ds/test-local/run-test.sh), dont ce service
+# reprend les étapes ; le reste (groupe input de l'hôte, droits de
+# /dev/uinput et /dev/uhid, udevd) est déjà fait par init-system et
+# svc-udevd.
+# shellcheck source=../../../../scripts/steambox-env.sh
+. /usr/local/bin/scripts/steambox-env.sh
+
+if [ "${STREAM_SERVER}" != moonshine ]; then
+    echo "[moonshine] STREAM_SERVER=${STREAM_SERVER} : Moonshine non démarré"
+    exec sleep infinity
+fi
+if [ "${STREAM_SERVER_REQUESTED}" != moonshine ]; then
+    echo "[moonshine] STREAM_SERVER=${STREAM_SERVER_REQUESTED} inconnu (moonshine ou sunshine) : Moonshine"
+fi
+
+XDG_RUNTIME_DIR="/run/user/$(id -u arcade)"
+
+# Second /proc intact : le runtime nvidia monte un fichier sur
+# /proc/driver/nvidia/params, /proc n'est plus « entièrement visible » et le
+# noyau refuse alors à bwrap (espace de noms utilisateur) de monter son propre
+# /proc (« Can't mount proc on /proc »), même avec systempaths=unconfined.
+# Un /proc complet monté ailleurs, en root, lève ce refus.
+if ! mountpoint -q /run/fullproc; then
+    mkdir -p /run/fullproc
+    mount -t proc proc /run/fullproc \
+        || echo "[moonshine] second /proc non monté : bac à sable de Moonshine en échec sous le runtime nvidia (cap SYS_ADMIN ?)"
+fi
+
+# Pile limitée à 8 Mo (30/09) : Docker sur Unraid hérite d'une pile
+# ILLIMITÉE, et Linux passe alors à la disposition mémoire « legacy »
+# (proton-cachyos tue ses processus enfants, jeux 32 bits sans leurs grosses
+# réservations). Hérité par tout ce que lance Moonshine (Steam, jeux).
+ulimit -S -s 8192 2>/dev/null || true
+
+# Bus de session propre aux applis de Moonshine (Steam), séparé de celui du
+# bureau Selkies. Même nettoyage que svc-kwin-stream : dbus-daemon --fork se
+# détache (s6 ne l'arrête pas), son PID est noté et tué à la relance, mais
+# seulement si ce PID est bien un dbus-daemon de CE bus.
+BUS="${XDG_RUNTIME_DIR}/bus-moonshine"
+OLD_PID=$(cat "${BUS}.pid" 2>/dev/null)
+OLD_CMD=$(tr '\0' ' ' < "/proc/${OLD_PID:-0}/cmdline" 2>/dev/null)
+if [[ "${OLD_PID}" =~ ^[0-9]+$ ]] \
+    && [ "$(cat "/proc/${OLD_PID}/comm" 2>/dev/null)" = dbus-daemon ] \
+    && [[ "${OLD_CMD}" == *"unix:path=${BUS} "* ]]; then
+    kill "${OLD_PID}" 2>/dev/null
+    TIMEOUT=50
+    while [ -d "/proc/${OLD_PID}" ] && [ "${TIMEOUT}" -gt 0 ]; do
+        sleep 0.1
+        TIMEOUT=$((TIMEOUT - 1))
+    done
+fi
+rm -f "${BUS}" "${BUS}.pid"
+runuser -u arcade -- env HOME=/home/arcade XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}" \
+    dbus-daemon --session --address="unix:path=${BUS}" --fork --print-pid \
+    > "${BUS}.pid" || {
+    echo "[moonshine] dbus-daemon du bus de Moonshine non démarré — s6 va relancer."
+    exit 1
+}
+
+# env -u WAYLAND_DISPLAY/DISPLAY : hérités de l'ENV du Dockerfile, ils
+# pointeraient les applis vers le bureau ; Moonshine fixe les siens.
+# MOONSHINE_LOG (environnement du conteneur) : niveau des journaux, info par
+# défaut (info,moonshine=debug pour un diagnostic). Config :
+# /config/.config/moonshine/config.toml (init_moonshine.sh).
+exec s6-setuidgid arcade \
+    env -u WAYLAND_DISPLAY -u DISPLAY \
+    HOME=/home/arcade USER=arcade XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=${BUS}" \
+    MOONSHINE_LOG="${MOONSHINE_LOG:-info}" \
+    moonshine

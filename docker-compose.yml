@@ -46,7 +46,9 @@ services:
       - 'c 13:* rmw'                       # /dev/input/*
       - 'c 226:* rmw'                      # /dev/dri/*
       - 'c 242:* rmw'                      # /dev/hidraw* — sans elle, Steam Input ne reçoit
-                                           # aucun bouton des manettes PlayStation virtuelles
+                                           # aucun bouton des manettes PlayStation virtuelles.
+                                           # Majeur DYNAMIQUE (242 puis 240 sur Unraid après un
+                                           # redémarrage) : grep hidraw /proc/devices de l'hôte
       - 'c 116:* rmw'                      # /dev/snd/* — carte son de la DualSense USB émulée
                                            # (ds5-usbip, haptiques HD) ; nœuds créés par
                                            # 99-steambox-snd-fallback.rules
@@ -59,6 +61,7 @@ services:
     security_opt:
       - apparmor:unconfined
       - seccomp:unconfined
+      - systempaths=unconfined             # bac à sable de Moonshine (bwrap monte son /proc)
     # nice=40 : Sunshine vide ses capacités après son init, cap_sys_nice ne
     # lui sert jamais — cette limite permet à tout process de descendre
     # jusqu'à nice -20 (encodage prioritaire). Figé à la CRÉATION du conteneur.

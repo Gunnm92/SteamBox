@@ -43,19 +43,25 @@ Validé dans un conteneur d'essai issu de l'image SteamBox (`moonshine-test`).
   manque, et y fait entrer les manettes virtuelles de Steam. Validé avec
   Clair Obscur. Il faut seulement que `/dev/uinput` soit accessible au
   groupe input (déjà fait par `run-test.sh` : `chgrp input` + `chmod 660`).
-- [ ] `prebuilt-fetch` de la release moonshine-ds (à côté de sunshine-ds).
-- [ ] Service `svc-moonshine` (comme `moonshine-ds/test-local/run-test.sh`) :
+- [x] Release moonshine-ds dans l'image (02/12) : étape 1a7f du Dockerfile
+  (`gh-asset-url`, archive `.tar.gz` hors format `prebuilt-fetch`),
+  `MOONSHINE_DS_TAG` résolu par le Makefile. Groupe `moonshine` (arcade).
+- [x] Service `svc-moonshine` (02/12, comme `moonshine-ds/test-local/run-test.sh`) :
   second `/proc` monté en root (`mount -t proc proc /run/fullproc`, sinon bwrap
   échoue sous le runtime nvidia), groupe input de l'hôte, udevd, lancement en
   arcade, `MOONSHINE_LOG`.
-- [ ] Choix `STREAM_SERVER=sunshine|moonshine` pour revenir en arrière.
-- [ ] Avec Moonshine : plus de `svc-kwin-stream`, de dongle HDMI, de `setcap`
+- [x] Choix `STREAM_SERVER=moonshine|sunshine` (02/12, défaut moonshine).
+- [x] Avec Moonshine (02/12) : `svc-kwin-stream`, `svc-sunshine` et `svc-avahi`
+  dorment (sleep infinity). Restent dans l'image pour Sunshine : `setcap`,
+  règle WirePlumber. Ancien point : plus de `svc-kwin-stream`, de dongle HDMI, de `setcap`
   ni de règle WirePlumber `52-ds5-usbip.conf` (le son de la manette passe par
   le serveur Pulse de Moonshine). Selkies/Plasma inchangés.
-- [ ] Config par défaut `~/.config/moonshine/config.toml` :
+- [x] Config par défaut `~/.config/moonshine/config.toml` (02/12, `init_moonshine.sh`,
+  si absente ; celle de l'essai, avec « Steam DS » en `host_gamepads`, reste) :
   `[stream.control.gamepad] dualsense = "usbip"`, `[ui] allowed_networks`,
   appli Steam Big Picture (+ mode gamescope via `moonshine-gamescope`).
-- [ ] Modèle Unraid : ajouter `--security-opt systempaths=unconfined` (déjà
+- [ ] Modèle Unraid : ajouter `--security-opt systempaths=unconfined` (documenté
+  le 02/12 dans `docs/deploiement-unraid.md` et le compose ; reste le template ; déjà
   en place : `--ipc host`, règles cgroup 13/226/240/116 — majeur hidraw
   dynamique, à revérifier après un redémarrage —, uhid, uinput, vhci_hcd.0).
 - [ ] Rappairer Moonlight (certificats propres à Moonshine).

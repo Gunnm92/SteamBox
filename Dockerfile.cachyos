@@ -568,6 +568,8 @@ ARG PREBUILT_TAG=""
 ARG PREBUILT_REPO=Gunnm92/SteamBox
 # SUNSHINE_DS_TAG (22/11) : release de Gunnm92/sunshine-ds (vide = dernière).
 ARG SUNSHINE_DS_TAG=""
+# MOONSHINE_DS_TAG (02/12) : release de Gunnm92/moonshine-ds (vide = dernière).
+ARG MOONSHINE_DS_TAG=""
 
 # freeimage (24/09) : dépendance d'exécution de Batocera EmulationStation
 # (bloc 1a7), retirée des dépôts officiels Arch (AUR-only). Paquet pacman
@@ -956,6 +958,27 @@ RUN --mount=type=secret,id=github_token \
       echo "FATAL: bibliothèque manquante pour sunshine (soname changé côté CachyOS : relancer make prebuilt)"; exit 1; \
     fi
 
+# ── 1a7f. Moonshine (moonshine-ds, 02/12) — serveur de streaming par défaut
+# (STREAM_SERVER=moonshine, svc-moonshine) ; Sunshine reste dans l'image pour
+# revenir en arrière (STREAM_SERVER=sunshine). Release de
+# github.com/Gunnm92/moonshine-ds : archive usr/ (binaire, moonshine-gamescope,
+# couche Vulkan WSI ferriscope, règles udev 60/72-moonshine). Moonshine fait
+# son propre compositeur, son serveur Pulse, son mDNS et son bac à sable
+# (bubblewrap, déjà dans l'image). Le oneshot init-sunshine-ds-vhci (archive
+# sunshine-ds, plus haut) ouvre aussi vhci-hcd à Moonshine.
+RUN --mount=type=secret,id=github_token \
+    url=$(/usr/local/lib/steambox-build/gh-asset-url Gunnm92/moonshine-ds "${MOONSHINE_DS_TAG}" '/moonshine-ds-[^/]*-x86_64\.tar\.gz$') && \
+    echo "Moonshine : ${url}" && \
+    mkdir /tmp/moonshine && \
+    curl -fsSL --retry 3 -o /tmp/moonshine.tar.gz "${url}" && \
+    tar -xzf /tmp/moonshine.tar.gz -C /tmp/moonshine --strip-components=1 && \
+    cp -a /tmp/moonshine/usr/. /usr/ && rm -rf /tmp/moonshine /tmp/moonshine.tar.gz && \
+    [ -x /usr/bin/moonshine ] && [ -x /usr/bin/moonshine-gamescope ] \
+      || { echo "FATAL: moonshine absent de l'archive"; exit 1; } && \
+    if ldd /usr/bin/moonshine | grep -q "not found"; then \
+      echo "FATAL: bibliothèque manquante pour moonshine"; ldd /usr/bin/moonshine | grep "not found"; exit 1; \
+    fi
+
 # ── 1a8. wsquashfs-launcher — NI dans l'image NI en /usr/local/bin (06/11).
 # Vit dans /config/.local/bin (= ~arcade/.local/bin, home persistant), où
 # son propre updater le met à jour (il exige un dossier inscriptible, pas
@@ -1218,9 +1241,13 @@ RUN git clone --depth 1 https://codeberg.org/fabiscafe/game-devices-udev.git /tm
 # ── 4. Utilisateur non-root pour la session bureau ────────────────────────────
 ARG PUID=1000
 ARG PGID=1000
+# Groupe moonshine (02/12) : les règles udev 72-moonshine-isolation donnent
+# les manettes de la session Moonlight à ce groupe (et les retirent au
+# bureau) ; Moonshine tourne en arcade, qui doit en être.
 RUN groupadd -g "${PGID}" arcade 2>/dev/null || true && \
+    groupadd --system moonshine && \
     useradd -l -m -u "${PUID}" -g "${PGID}" \
-      -G wheel,video,input,render,audio -s /bin/bash arcade && \
+      -G wheel,video,input,render,audio,moonshine -s /bin/bash arcade && \
     echo "arcade ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers && \
     mkdir -p /home/arcade/.config/sunshine && \
     chown -R arcade:arcade /home/arcade

@@ -12,6 +12,15 @@
 # vu en direct).
 XDG_RUNTIME_DIR="/run/user/$(id -u arcade)"
 
+# Serveur de streaming (02/12) : Moonshine par défaut (svc-moonshine),
+# Sunshine seulement avec STREAM_SERVER=sunshine (mêmes ports).
+# shellcheck source=../../../../scripts/steambox-env.sh
+. /usr/local/bin/scripts/steambox-env.sh
+if [ "${STREAM_SERVER}" != sunshine ]; then
+    echo "[sunshine] STREAM_SERVER=${STREAM_SERVER} : Sunshine non démarré"
+    exec sleep infinity
+fi
+
 # Dongle HDMI obligatoire (24/11) : sans sortie branchée, svc-kwin-stream ne
 # lance pas de compositeur — Sunshine attend sans boucler. Le fichier est
 # écrit par svc-kwin-stream (dépendance) avant tout le reste.
@@ -66,8 +75,6 @@ ulimit -S -s 8192 2>/dev/null || true
 # Xwayland de KWin et ses portails. kwin-stream-session.sh publie
 # steambox-stream-session.env puis steambox-stream-display (signal de
 # disponibilité) ; sans eux après 10 s : refus de démarrer, s6 relance.
-# shellcheck source=../../../../scripts/steambox-env.sh
-. /usr/local/bin/scripts/steambox-env.sh
 TIMEOUT=20
 while [ ! -s "${XDG_RUNTIME_DIR}/steambox-stream-display" ] && [ "${TIMEOUT}" -gt 0 ]; do
     sleep 0.5

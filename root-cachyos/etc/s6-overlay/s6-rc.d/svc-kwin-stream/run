@@ -39,6 +39,18 @@ ulimit -S -s 8192 2>/dev/null || true
 # dongle), lu par svc-sunshine, set-resolution.sh et la session Steam.
 # shellcheck source=../../../../scripts/steambox-env.sh
 . /usr/local/bin/scripts/steambox-env.sh
+
+# Moonshine (02/12, STREAM_SERVER=moonshine, défaut) fait son propre
+# compositeur : ce KWin ne sert qu'à Sunshine. Marqueurs vidés pour que
+# set-resolution.sh et les autres lecteurs voient « pas de sortie ».
+if [ "${STREAM_SERVER}" != sunshine ]; then
+    : > "${XDG_RUNTIME_DIR}/steambox-stream-output"
+    chown arcade "${XDG_RUNTIME_DIR}/steambox-stream-output"
+    rm -f "${XDG_RUNTIME_DIR}/steambox-stream-compositor"
+    echo "[kwin-stream] STREAM_SERVER=${STREAM_SERVER} : KWin de streaming inutile, non démarré"
+    exec sleep infinity
+fi
+
 read -r STREAM_CARD STREAM_CONNECTOR _ <<<"$(stream_drm_card)"
 # Écrit dans un .tmp puis renommé (24/11, relecture) : svc-sunshine, lancé en
 # parallèle, ne doit jamais lire un fichier créé mais encore vide (il en

@@ -1,7 +1,8 @@
 # SteamBox 🎮
 
 Console de jeu conteneurisée (Unraid ou tout hôte Docker Linux) : **CachyOS + KDE Plasma/KWin
-(Wayland) + Steam**, streamée par **Sunshine/Moonlight** avec résolution
+(Wayland) + Steam**, streamée vers **Moonlight** par **Moonshine** (moonshine-ds,
+défaut) ou **Sunshine** (sunshine-ds, `STREAM_SERVER=sunshine`) avec résolution
 dynamique, et administrable au navigateur via **Selkies**.
 
 Successeur d'ArcadeBox (X11) puis Waybox — l'historique complet des
@@ -84,7 +85,31 @@ du flux de jeu :
   paquet du client. Sans le passage en USB, les jeux à `libScePad` de
   2022 (F1 22…) ignorent la manette.
 
-## Applications Sunshine
+## Moonshine (serveur de streaming par défaut)
+
+Depuis le 02/12, Moonlight se connecte à **Moonshine**, version
+[moonshine-ds](https://github.com/Gunnm92/moonshine-ds) (release récupérée au
+build, `MOONSHINE_DS_TAG`), lancé par `svc-moonshine`. Moonshine fait son
+propre compositeur (une session à la résolution et à la fréquence du client),
+son serveur Pulse, sa découverte mDNS et son bac à sable (bubblewrap) : **ni
+KWin de streaming, ni dongle HDMI, ni Avahi**. La DualSense du client devient
+une vraie DualSense USB par vhci-hcd (haptiques HD, haut-parleur, gâchettes),
+avec repli uhid. Steam Input marche sans CUSE (vrai `/dev/uinput` donné au bac
+à sable).
+
+| | |
+|---|---|
+| Choix du serveur | `STREAM_SERVER=moonshine` (défaut) ou `sunshine` (retour en arrière : sections suivantes, dongle requis) |
+| Configuration | `/config/.config/moonshine/config.toml`, écrite par [init_moonshine.sh](root-cachyos/scripts/init_moonshine.sh) si absente, modifiable depuis le panneau web (port `47990`) |
+| Applications | **Steam Big Picture**, **Mode SteamOS (Gamescope)** (`moonshine-gamescope`), et les jeux Steam installés (scanner) |
+| Journaux | `MOONSHINE_LOG` (défaut `info` ; `info,moonshine=debug` pour diagnostiquer) |
+| Docker | `--security-opt systempaths=unconfined` en plus (bac à sable) ; `svc-moonshine` monte un second `/proc` (`/run/fullproc`), sans quoi bwrap échoue sous le runtime nvidia |
+| Client | moonlight-qt `ds5-low-latency` pour les haptiques HD et le haut-parleur de la manette |
+
+Les certificats de Moonshine lui sont propres : rappairer Moonlight au
+passage de Sunshine à Moonshine (et inversement).
+
+## Applications Sunshine (`STREAM_SERVER=sunshine`)
 
 Définies dans `apps.json` (généré/migré par
 [init_sunshine.sh](root-cachyos/scripts/init_sunshine.sh)) :
@@ -99,7 +124,7 @@ Chaque app applique la résolution du client à la connexion et revient à
 1920×1080 à la déconnexion. Jaquettes Moonlight dans le style de Wolf
 (Games on Whales, MIT) : `/usr/share/steambox/sunshine/`.
 
-## Session streaming
+## Session streaming (`STREAM_SERVER=sunshine`)
 
 Le compositeur de la session streamée est KWin en DRM sur le dongle HDMI
 factice (détecté au démarrage de `svc-kwin-stream`, marqueur
@@ -280,9 +305,9 @@ souvent absent sur la ludothèque.
 | Service | Port | Authentification |
 |---|---|---|
 | Selkies (bureau navigateur, HTTPS auto-signé) | `6080` | aucune par défaut ; `DESKTOP_PASSWORD` active l'authentification basique (identifiant `arcade`) |
-| Sunshine Web UI | `47990` | compte Sunshine (appairage PIN Moonlight) |
-| Flux Moonlight | `47984-48010` | appairage Sunshine |
-| Découverte Moonlight (mDNS, Avahi) | `5353/udp` | aucune (annonce seulement, interface de la route par défaut ou `AVAHI_INTERFACE`) |
+| Panneau Moonshine / Sunshine Web UI | `47990` | Moonshine : réseaux de `[ui] allowed_networks` (privés par défaut), PIN d'appairage ; Sunshine : compte Sunshine |
+| Flux Moonlight | `47984-48010` | appairage Moonshine ou Sunshine |
+| Découverte Moonlight (mDNS) | `5353/udp` | aucune (annonce seulement : répondeur de Moonshine, ou Avahi pour Sunshine sur l'interface de la route par défaut ou `AVAHI_INTERFACE`) |
 | decky-loader | `1337` | écoute sur `127.0.0.1` uniquement (utilisé par Steam, pas joignable du LAN) |
 
 ## Modèle de sécurité
@@ -311,7 +336,7 @@ profiles/
   example/                  # modèle de profil commenté
   unraid-gunnm/             # déploiement réel : override, env, compat wsquashfs
 root-cachyos/
-  etc/s6-overlay/           # services s6 (selkies, plasma, kwin-stream, sunshine…)
+  etc/s6-overlay/           # services s6 (selkies, plasma, moonshine, kwin-stream, sunshine…)
   etc/udev/rules.d/         # règles manettes (hidraw fallback)
   scripts/                  # sessions Plasma/KWin, init_*, lanceurs, steambox-env.sh (variables)
   build/                    # outils de build (gh-asset-url, install-appimage, prebuilt-fetch)

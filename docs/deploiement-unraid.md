@@ -87,11 +87,18 @@ l'image générique démarre en QWERTY, en anglais, et cherche les ROMs sous
 --group-add=71
 --device-cgroup-rule='c 13:* rmw'
 --device-cgroup-rule='c 226:* rmw'
---device-cgroup-rule='c 242:* rmw'
+--device-cgroup-rule='c 240:* rmw'
 --device-cgroup-rule='c 116:* rmw'
 -v /sys/devices/platform/vhci_hcd.0:/sys/devices/platform/vhci_hcd.0:rw
 --security-opt apparmor=unconfined --security-opt seccomp=unconfined
+--security-opt systempaths=unconfined
 ```
+
+**systempaths=unconfined (02/12, Moonshine)** — le bac à sable de Moonshine
+(bubblewrap) monte son propre `/proc` ; Docker masque sinon une partie de
+`/proc` et `/sys` et le noyau le refuse. Le runtime nvidia masque encore
+`/proc/driver/nvidia/params` : `svc-moonshine` monte en plus un `/proc`
+complet dans `/run/fullproc`. Sans effet sur Sunshine (`STREAM_SERVER=sunshine`).
 
 **NET_ADMIN (audit live, 05/09)** — sans elle, udevd (pourtant root) ne peut
 pas rediffuser un uevent vers les écouteurs libudev après traitement d'une
@@ -132,17 +139,22 @@ Justification des règles cgroup — **toutes sont requises** :
 - `c 13:*` — `/dev/input/*` (clavier/souris/manettes, réels et virtuels).
 - `c 226:*` — `/dev/dri/*`. Redondante avec le runtime nvidia mais gardée
   explicite : c'est elle qui a silencieusement disparu du template le 31/08.
-- `c 242:*` — `/dev/hidraw*`. Sans elle, Steam Input ne reçoit **aucun
+- `c 240:*` — `/dev/hidraw*`. Sans elle, Steam Input ne reçoit **aucun
   bouton** des manettes PlayStation (DualShock/DualSense) alors que Sunshine
   les détecte — vécu le 31/08. Fonctionne de pair avec la règle udev
   `99-steambox-hidraw-fallback.rules` de l'image (mknod explicite du nœud).
+  **Majeur dynamique** : 242 jusqu'au redémarrage d'Unraid du 01/12, 240
+  depuis (règle périmée → `EPERM` sur hidraw, jeux en XInput, vibration
+  classique seule). À revérifier après chaque redémarrage :
+  `grep hidraw /proc/devices`.
 - `c 116:*` (22/11) — `/dev/snd/*`. Carte son de la DualSense USB émulée
   par ds5-usbip (haptiques HD des jeux). Nœuds créés par la règle udev
   `99-steambox-snd-fallback.rules` de l'image, pour une carte branchée après
   le démarrage du conteneur.
 
-**DualSense USB/IP (22/11, ds5-usbip / sunshine-ds)** — le Sunshine de
-l'image (release de Gunnm92/sunshine-ds) crée une vraie DualSense USB
+**DualSense USB/IP (22/11, ds5-usbip / sunshine-ds, puis moonshine-ds le
+02/12)** — Moonshine (`dualsense = "usbip"` dans son `config.toml`) comme le
+Sunshine de l'image (release de Gunnm92/sunshine-ds) crée une vraie DualSense USB
 (HID + carte son 4 canaux) par vhci-hcd, pour les haptiques HD. Prérequis :
 - modules chargés **avant Docker**, dans `/boot/config/go` :
   `modprobe vhci-hcd` et `modprobe snd-usb-audio` ; sans vhci-hcd, la source

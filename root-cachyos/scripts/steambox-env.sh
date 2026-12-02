@@ -32,6 +32,16 @@ if [[ "${STEAMBOX_LANG}" == "C" || "${STEAMBOX_LANG}" == "POSIX" ]]; then
     STEAMBOX_LANG=en_US
 fi
 
+# Serveur de streaming Moonlight (02/12) : moonshine (moonshine-ds, défaut,
+# svc-moonshine) ou sunshine (sunshine-ds, retour en arrière : svc-sunshine
+# et son KWin de streaming sur le dongle HDMI). Un seul à la fois : mêmes
+# ports. Valeur inconnue = moonshine (svc-moonshine le signale).
+STREAM_SERVER_REQUESTED="${STREAM_SERVER:-moonshine}"
+case "${STREAM_SERVER_REQUESTED}" in
+    sunshine) STREAM_SERVER=sunshine ;;
+    *)        STREAM_SERVER=moonshine ;;
+esac
+
 # GPU : nvidia | amd | intel, "auto" = détection (voir gpu_vendor). NVIDIA
 # demande aussi LIBVA_DRIVER_NAME=nvidia dans l'environnement (VA-API via
 # nvidia-vaapi-driver) ; AMD : libva trouve seule radeonsi. Intel : détecté,
