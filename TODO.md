@@ -30,3 +30,37 @@ Petits chantiers à reprendre, à compléter au fur et à mesure.
 ## Déjà repérés
 
 - [ ] **Steam Big Picture sans gamescope** : Steam ne reconnaît pas la fenêtre des jeux lancés par un raccourci (Heroic, wsquashfs) : sons d'interface, et Steam Input garde la manette. Cause (22/11) : Wine 11 ouvre ces jeux en Wayland natif sur wayland-1, Steam (client X11) ne voit que les fenêtres X11 — réduire Big Picture ne suffit pas, il navigue encore en fond. Contournement : `steam-bigpicture-launch.sh` impose le pilote x11 de Wine (perte de l'affichage Wayland natif dans cette session). Solution définitive à trouver pour garder Wayland.
+
+## Passage à moonshine-ds (noté le 02/12)
+
+moonshine-ds = Moonshine + DualSense USB/IP (release
+https://github.com/Gunnm92/moonshine-ds/releases/tag/v0.20.0-ds5.1, détails et
+pièges Docker dans `docs/plan.md` du dépôt moonshine-ds, branche `dualsense`).
+Validé dans un conteneur d'essai issu de l'image SteamBox (`moonshine-test`).
+
+- [ ] Décider pour Steam Input : Unraid n'a pas CUSE, donc pas de manettes
+  virtuelles Steam Input dans le bac à sable de Moonshine. Option A : compiler
+  `cuse.ko` pour le noyau Unraid. Option B : patcher Moonshine (vrai
+  `/dev/uinput` + manettes de l'hôte dans le bac à sable). Vérifier d'abord
+  quels jeux en dépendent.
+- [ ] `prebuilt-fetch` de la release moonshine-ds (à côté de sunshine-ds).
+- [ ] Service `svc-moonshine` (comme `moonshine-ds/test-local/run-test.sh`) :
+  second `/proc` monté en root (`mount -t proc proc /run/fullproc`, sinon bwrap
+  échoue sous le runtime nvidia), groupe input de l'hôte, udevd, lancement en
+  arcade, `MOONSHINE_LOG`.
+- [ ] Choix `STREAM_SERVER=sunshine|moonshine` pour revenir en arrière.
+- [ ] Avec Moonshine : plus de `svc-kwin-stream`, de dongle HDMI, de `setcap`
+  ni de règle WirePlumber `52-ds5-usbip.conf` (le son de la manette passe par
+  le serveur Pulse de Moonshine). Selkies/Plasma inchangés.
+- [ ] Config par défaut `~/.config/moonshine/config.toml` :
+  `[stream.control.gamepad] dualsense = "usbip"`, `[ui] allowed_networks`,
+  appli Steam Big Picture (+ mode gamescope via `moonshine-gamescope`).
+- [ ] Modèle Unraid : ajouter `--security-opt systempaths=unconfined` (déjà
+  en place : `--ipc host`, règles cgroup 13/226/240/116 — majeur hidraw
+  dynamique, à revérifier après un redémarrage —, uhid, uinput, vhci_hcd.0).
+- [ ] Rappairer Moonlight (certificats propres à Moonshine).
+- [ ] Validation : F1 25, God of War, RIDE 6, un jeu Steam Input, HDR,
+  latence (`ds5-usbip/tests/latency/measure.py`), petits bips en jeu comparés à
+  sunshine-ds.
+- [ ] Client moonlight-qt ds5.7 (maintien du flux du dongle) : vaut aussi pour
+  sunshine-ds, à vérifier en jeu sous SteamBox actuel.
