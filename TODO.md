@@ -64,6 +64,19 @@ Validé dans un conteneur d'essai issu de l'image SteamBox (`moonshine-test`).
   le 02/12 dans `docs/deploiement-unraid.md` et le compose ; reste le template ; déjà
   en place : `--ipc host`, règles cgroup 13/226/240/116 — majeur hidraw
   dynamique, à revérifier après un redémarrage —, uhid, uinput, vhci_hcd.0).
+- [x] Applis de Sunshine reprises (02/12) : Bureau Plasma (KWin imbriqué,
+  `moonshine-desktop.sh`), Steam Big Picture, Mode SteamOS, EmulationStation.
+- [x] Son des jeux SDL3 vers le bureau Selkies (Longshot, 02/12) : sans
+  gestionnaire systemd, le bac à sable voyait `pipewire-0` du bureau.
+  Contournement : `PIPEWIRE_REMOTE` + `SDL_AUDIO_DRIVER=pulseaudio` dans l'`env`
+  des applis ; correctif moonshine-ds (runtime privé sans gestionnaire,
+  `launcher.rs`) écrit et testé, à publier en `v0.20.0-ds5.3`, puis retirer le
+  contournement.
+- [ ] moonshine-ds : l'arrêt reste bloqué tant qu'un onglet du panneau web est
+  ouvert (connexions de `ui/src/lib.rs` jamais annulées) ; « Redémarrer » depuis
+  le panneau bloque toujours. En attendant : onglet fermé, `s6-svc -r`.
+- [ ] Haut-parleur de la DualSense dans Longshot : non géré sous Linux
+  (`hos_sdl_pad_audio_endpoint` renvoie -1), ticket envoyé avec correctif.
 - [ ] Rappairer Moonlight (certificats propres à Moonshine).
 - [ ] Validation : F1 25, God of War, RIDE 6, un jeu Steam Input, HDR,
   latence (`ds5-usbip/tests/latency/measure.py`), petits bips en jeu comparés à

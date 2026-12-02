@@ -101,7 +101,8 @@ avec repli uhid. Steam Input marche sans CUSE (vrai `/dev/uinput` donné au bac
 |---|---|
 | Choix du serveur | `STREAM_SERVER=moonshine` (défaut) ou `sunshine` (retour en arrière : sections suivantes, dongle requis) |
 | Configuration | `/config/.config/moonshine/config.toml`, écrite par [init_moonshine.sh](root-cachyos/scripts/init_moonshine.sh) si absente, modifiable depuis le panneau web (port `47990`) |
-| Applications | **Steam Big Picture**, **Mode SteamOS (Gamescope)** (`moonshine-gamescope`), et les jeux Steam installés (scanner) |
+| Applications | celles de Sunshine : **Bureau Plasma** (KWin imbriqué + plasmashell, `moonshine-desktop.sh`), **Steam Big Picture**, **Mode SteamOS (Gamescope)** (`moonshine-gamescope`), **EmulationStation**, et les jeux Steam installés (scanner) |
+| Son des applis | sans gestionnaire systemd (cgroup du conteneur en lecture seule), le bac à sable voyait le PipeWire du bureau : `PIPEWIRE_REMOTE` inexistant et `SDL_AUDIO_DRIVER=pulseaudio` dans l'`env` de chaque appli (02/12), pour que tout passe par le serveur Pulse de Moonshine |
 | Journaux | `MOONSHINE_LOG` (défaut `info` ; `info,moonshine=debug` pour diagnostiquer) |
 | Docker | `--security-opt systempaths=unconfined` en plus (bac à sable) ; `svc-moonshine` monte un second `/proc` (`/run/fullproc`), sans quoi bwrap échoue sous le runtime nvidia |
 | Client | moonlight-qt `ds5-low-latency` pour les haptiques HD et le haut-parleur de la manette |

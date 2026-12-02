@@ -18,7 +18,12 @@ export XDG_RUNTIME_DIR
 # de Sunshine : ce projet a déjà été pris en défaut plusieurs fois par une
 # variable supposée héritée qui ne l'était pas. Refus franc sans session
 # (pas de dongle, ou KWin arrêté par une session Mode SteamOS).
-if ! stream_session_env; then
+# STEAMBOX_DESKTOP_NESTED=1 (02/12) : session du KWin imbriqué de moonshine-desktop.sh (entrée
+# « Bureau Plasma » de Moonshine), qui fournit lui-même WAYLAND_DISPLAY,
+# DISPLAY et le bus ; pas de session KWin de streaming à lire.
+if [ "${STEAMBOX_DESKTOP_NESTED:-}" = 1 ]; then
+    :
+elif ! stream_session_env; then
     echo "[sunshine-desktop] session KWin de streaming absente (steambox-stream-session.env)" >&2
     exit 1
 fi
