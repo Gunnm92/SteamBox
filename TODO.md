@@ -70,11 +70,12 @@ Validé dans un conteneur d'essai issu de l'image SteamBox (`moonshine-test`).
   gestionnaire systemd, le bac à sable voyait `pipewire-0` du bureau.
   Contournement : `PIPEWIRE_REMOTE` + `SDL_AUDIO_DRIVER=pulseaudio` dans l'`env`
   des applis ; correctif moonshine-ds (runtime privé sans gestionnaire,
-  `launcher.rs`) écrit et testé, à publier en `v0.20.0-ds5.3`, puis retirer le
-  contournement.
-- [ ] moonshine-ds : l'arrêt reste bloqué tant qu'un onglet du panneau web est
-  ouvert (connexions de `ui/src/lib.rs` jamais annulées) ; « Redémarrer » depuis
-  le panneau bloque toujours. En attendant : onglet fermé, `s6-svc -r`.
+  `launcher.rs`) publié en `v0.20.0-ds5.3` (02/12), validé en direct (plus de
+  `pipewire-0` dans le bac à sable). Contournement à retirer une fois l'image
+  sur ds5.3 vérifiée.
+- [x] moonshine-ds : l'arrêt restait bloqué tant qu'un onglet du panneau web
+  était ouvert (« Redémarrer » du panneau bloquait toujours). Corrigé en
+  `v0.20.0-ds5.3` (02/12), validé : arrêt immédiat avec une WebSocket ouverte.
 - [ ] Haut-parleur de la DualSense dans Longshot : non géré sous Linux
   (`hos_sdl_pad_audio_endpoint` renvoie -1), ticket envoyé avec correctif.
 - [ ] Rappairer Moonlight (certificats propres à Moonshine).
