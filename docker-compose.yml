@@ -24,7 +24,7 @@ services:
       # Home persistant de l'utilisateur arcade (configs, Steam, Sunshine,
       # sauvegardes Wine). /home/arcade est un lien vers /config.
       - ${STEAMBOX_CONFIG:-./config}:/config
-      # Ludothèque : Steam/Heroic/wsquashfs + arborescence Batocera
+      # Ludothèque : Steam/wsquashfs + arborescence Batocera
       # roms/ bios/ saves/ (chemins réglables par GAMES_DIR, GAMES_ROMS_DIR…
       # dans l'env du profil, voir root-cachyos/scripts/steambox-env.sh).
       # Ne jamais faire de chown -R dessus (voir init_system.sh).
@@ -33,22 +33,22 @@ services:
       # périphériques uinput que Sunshine crée à chaque connexion Moonlight
       # apparaissent alors dynamiquement dans le conteneur. hidraw n'a pas
       # d'équivalent — d'où la règle udev mknod de l'image
-      # (99-steambox-hidraw-fallback.rules) + la règle cgroup 242.
+      # (99-steambox-hidraw-fallback.rules) + la règle cgroup hidraw (240 aujourd'hui).
       - /dev/input:/dev/input
     network_mode: host                     # requis pour seatd/udev et la découverte LAN Sunshine
     devices:
       - /dev/fuse:/dev/fuse                # wsquashfs-launcher (squashfuse/fuse-overlayfs)
       - /dev/uinput:/dev/uinput            # clavier/souris virtuels Sunshine
-      - /dev/uhid:/dev/uhid                # manettes virtuelles Sunshine (libvirtualhid :
-                                           # vibrations, tactile/gyro DualSense)
+      - /dev/uhid:/dev/uhid                # manettes virtuelles (repli uhid de Moonshine/
+                                           # Sunshine quand vhci-hcd manque)
     # GPU : dans l'override du profil (runtime nvidia, ou /dev/dri pour AMD/Intel).
     device_cgroup_rules:
       - 'c 13:* rmw'                       # /dev/input/*
       - 'c 226:* rmw'                      # /dev/dri/*
-      - 'c 242:* rmw'                      # /dev/hidraw* — sans elle, Steam Input ne reçoit
+      - 'c 240:* rmw'                      # /dev/hidraw* — sans elle, Steam Input ne reçoit
                                            # aucun bouton des manettes PlayStation virtuelles.
-                                           # Majeur DYNAMIQUE (242 puis 240 sur Unraid après un
-                                           # redémarrage) : grep hidraw /proc/devices de l'hôte
+                                           # Majeur DYNAMIQUE (242 puis 240 sur Unraid depuis le
+                                           # 01/12) : grep hidraw /proc/devices de l'hôte
       - 'c 116:* rmw'                      # /dev/snd/* — carte son de la DualSense USB émulée
                                            # (ds5-usbip, haptiques HD) ; nœuds créés par
                                            # 99-steambox-snd-fallback.rules

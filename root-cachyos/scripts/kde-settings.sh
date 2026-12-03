@@ -25,6 +25,13 @@ fi
 
 # timeout : sans démon de notification joignable, notify-send peut attendre
 # D-Bus longtemps (même précaution que launch-error.sh).
+# Moonshine (STREAM_SERVER par défaut, 04/12) : pas de KWin de streaming,
+# chaque session prend la résolution du client.
+if [[ "${STREAM_SERVER}" != sunshine ]]; then
+    timeout 5 notify-send -a SteamBox "Réglages de l'écran" \
+        "Moonshine : la résolution suit celle du client Moonlight, rien à régler ici" >/dev/null 2>&1 || true
+    exit 1
+fi
 timeout 5 notify-send -a SteamBox "Réglages de l'écran" \
     "Pas de dongle HDMI : aucun écran de streaming à régler" >/dev/null 2>&1 || true
 exit 1

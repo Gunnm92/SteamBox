@@ -33,7 +33,7 @@ propre certificat (`nas.local`) ; Nginx Proxy Manager écoute en 18443.
 |---|---|
 | Nom du conteneur | `SteamBox` |
 | Hostname | `SteamBox` (stable — un changement invalide des verrous type Chrome `SingletonLock`) |
-| Network | `host` (requis : seatd/udev, découverte LAN Sunshine) |
+| Network | `host` (requis : seatd/udev, découverte LAN de Moonshine/Sunshine) |
 | Console shell | bash |
 
 ## Variables d'environnement
@@ -46,7 +46,7 @@ propre certificat (`nas.local`) ; Nginx Proxy Manager écoute en 18443.
 | `NVIDIA_VISIBLE_DEVICES` | `GPU-993ff90a-304b-da13-1287-c533c1073ab4` | UUID de la RTX 3090 dédiée |
 | `NVIDIA_DRIVER_CAPABILITIES` | `all` | NVENC + graphique + compute |
 | `GAMES_DIR` | `/home/arcade/games/Batocera` | Ludothèque Batocera (roms/, bios/, saves/ s'en déduisent) — variable seule, aucun montage en plus |
-| `KEYBOARD_LAYOUT` | `fr` | Clavier bureau navigateur / Moonlight |
+| `KEYBOARD_LAYOUT` | `fr` | Clavier Moonlight (KWin de streaming, Sunshine) ; le bureau navigateur n'en impose aucune |
 | `KEYBOARD_VARIANT` | `mac` | AZERTY Mac |
 | `LANG` | `fr_FR.UTF-8` | Langue du bureau, d'ES et de Sunshine |
 | `LANGUAGE` | `fr_FR:fr` | |
@@ -162,7 +162,9 @@ Sunshine de l'image (release de Gunnm92/sunshine-ds) crée une vraie DualSense U
   conteneur ne démarre pas ;
 - le oneshot `init-sunshine-ds-vhci` ouvre `attach`/`detach` au groupe
   `input` (visible côté hôte jusqu'au rechargement du module) ;
-- variable `LIBVIRTUALHID_DUALSENSE_HAPTICS_RTP=<IP du client>:46100`
+- Sunshine seulement (Moonshine ne les lit pas : haptiques et haut-parleur
+  passent par le flux Moonlight vers moonlight-qt `ds5-low-latency`) :
+  variable `LIBVIRTUALHID_DUALSENSE_HAPTICS_RTP=<IP du client>:46100`
   (destination des haptiques) ; `LIBVIRTUALHID_DUALSENSE_RTP_CHANNELS=4`
   (haut-parleur de la manette en plus des haptiques, récepteur en 4 canaux) ;
   `LIBVIRTUALHID_DUALSENSE_USBIP=0` force

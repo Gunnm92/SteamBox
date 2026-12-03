@@ -45,8 +45,8 @@ ifdef GITHUB_TOKEN
 BUILD_ARGS  += --secret id=github_token,env=GITHUB_TOKEN
 endif
 
-# Composants précompilés (15/11) — Sunshine DualSense USB,
-# Batocera ES, freeimage : construits par
+# Composants précompilés (15/11) — Batocera ES, freeimage (Sunshine vient
+# de sunshine-ds depuis le 22/11, voir plus bas) : construits par
 # Dockerfile.prebuilt (make prebuilt, à la demande), publiés en release
 # GitHub de PREBUILT_REPO (make prebuilt-publish), téléchargés par make
 # build/push au lieu d'être recompilés. PREBUILT_TAG vide = dernière release ;

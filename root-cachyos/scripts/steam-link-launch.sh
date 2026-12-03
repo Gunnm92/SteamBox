@@ -94,6 +94,10 @@ echo "$$" > "${PIDFILE}"
 # (bus-stream) ; refus franc si le fichier manque (pas de dongle, ou KWin
 # arrêté par une session Mode SteamOS), pour ne pas lancer Steam sur un bus
 # périmé.
+if [ "${STREAM_SERVER}" != sunshine ]; then
+    echo "[steam-link] STREAM_SERVER=${STREAM_SERVER} : pas de KWin de streaming (Sunshine seulement). Avec Moonshine, Remote Play/Steam Link marche depuis « Steam (Bureau) » sur le bureau navigateur (Selkies)" >&2
+    exit 1
+fi
 if ! stream_session_env; then
     echo "[steam-link] session KWin de streaming absente (steambox-stream-session.env) : dongle HDMI branché ? Relance après le démarrage du compositeur." >&2
     exit 1

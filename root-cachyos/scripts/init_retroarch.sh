@@ -82,7 +82,7 @@ set_cfg "content_database_path" "/usr/share/retroarch/database/rdb"
 # (RetroArch y enregistre aussi ceux créés depuis son menu).
 AUTOCONF_DIR="$(dirname "${CFG}")/autoconfig"
 mkdir -p "${AUTOCONF_DIR}"
-[ -d /usr/share/libretro/autoconfig ] && cp -rn /usr/share/libretro/autoconfig/. "${AUTOCONF_DIR}/" 2>/dev/null || true
+[ -d /usr/share/libretro/autoconfig ] && cp -Rn /usr/share/libretro/autoconfig/. "${AUTOCONF_DIR}/" 2>/dev/null || true
 chown -R "$(id -u arcade):$(id -g arcade)" "${AUTOCONF_DIR}" 2>/dev/null || true
 set_cfg "joypad_autoconfig_dir" "${AUTOCONF_DIR}"
 

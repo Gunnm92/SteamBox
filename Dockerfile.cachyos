@@ -263,7 +263,7 @@ RUN sed -i 's|^#\?NoExtract *=.*|NoExtract = usr/share/doc/* usr/share/man/* usr
 RUN sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf && \
     grep -q '^DisableSandboxNetwork' /etc/pacman.conf || { echo "FATAL: DisableSandboxNetwork non appliqué"; exit 1; }
 
-# ── 1. Base système + labwc (Wayland) + bureau XFCE + seatd/libinput + GPU (Mesa/Vulkan) ──
+# ── 1. Base système + KWin/Plasma (Wayland) + seatd/libinput + GPU (Mesa/Vulkan) ──
 # Panne CachyOS multilib (29/08) : lib32-gcc-libs/lib32-glibc — les DEUX
 # SEULS paquets multilib que CachyOS rebuild elle-même (pour matcher sa
 # toolchain optimisée x86_64_v3) — étaient absents de TOUS les miroirs
@@ -353,14 +353,17 @@ RUN sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf && \
 # org.kde.plasma.desktop », essai du 24/11).
 # pavucontrol (18/11) : volume par canal des sorties Sunshine (dosage du
 # surround 5.1/7.1).
+# plasma-systemmonitor (04/12, demande utilisateur) : gestionnaire de tâches
+# de Plasma (processus, CPU/GPU/mémoire). Ses données viennent de
+# ksystemstats, déjà tiré par plasma-desktop et activé par D-Bus (pas de
+# systemd utilisateur nécessaire).
 RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
       seatd libinput \
-      plasma-desktop dolphin konsole kate plasma-pa pavucontrol \
+      plasma-desktop dolphin konsole kate plasma-pa pavucontrol plasma-systemmonitor \
       ffmpegthumbs wl-clipboard xclip \
       gvfs gvfs-smb smbclient \
       xdg-desktop-portal-gtk \
       kwin xdg-desktop-portal-kde libkscreen systemsettings kscreen \
-      python-pip \
       gtk3 \
       xorg-xwayland wayland libxkbcommon \
       mesa vulkan-icd-loader vulkan-tools \
@@ -422,9 +425,8 @@ RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
 # libva-intel-driver (~150 Mo : le conteneur ne reçoit que le GPU NVIDIA,
 # l'iGPU Intel de l'hôte n'y est pas ; vulkan-radeon reste, pilote Vulkan
 # exigé par Steam et GPU de la future machine AMD) et libva-utils (rien ne
-# l'appelait). python-pip reste : websockify (noVNC, accès VNC par le navigateur,
-# section 1c) n'existe pas en paquet Arch/CachyOS et s'installe par
-# pip.
+# l'appelait). python-pip retiré le 04/12 : il servait à websockify (noVNC,
+# retiré le 24/11) ; le venv de Selkies (section 1c) a son propre pip.
 #
 # gst-plugins-good/bad + gst-libav (20/09, "Pegasus n'arrive pas à lire les
 # vidéos de preview") : qt6-multimedia tire gstreamer/gst-plugins-base-libs/
@@ -844,12 +846,11 @@ RUN printf '[Desktop Entry]\nType=Application\nName=Steam\nExec=/usr/local/bin/s
       > /usr/share/applications/steam.desktop
 
 # "Steam (Bureau)" — client Steam classique (bibliothèque, réglages, ajout
-# de jeux non-Steam) en fenêtre normale sur le bureau XFCE/
-# labwc, via l'Xwayland de labwc (distinct de l'Xwayland niché de gamescope
+# de jeux non-Steam) en fenêtre normale sur le bureau Plasma, via
+# l'Xwayland de son KWin (distinct de l'Xwayland niché de gamescope
 # utilisé par l'entrée "Steam" gamepadui ci-dessus). Pas de -gamepadui :
-# interface desktop normale. DISPLAY=:0 en dur retiré (22/09, même motif
-# que l'ancien Pegasus) : DISPLAY ambiant, :0 sur le bureau visible, :1
-# depuis l'app "Desktop" de Moonlight.
+# interface desktop normale. DISPLAY ambiant (celui du bureau d'où il est
+# lancé), jamais en dur.
 RUN printf '[Desktop Entry]\nType=Application\nName=Steam (Bureau)\nExec=env QT_QPA_PLATFORM=xcb /usr/local/bin/steam\nIcon=steam\nTerminal=false\nCategories=Game;\n' \
       > /usr/share/applications/steam-desktop.desktop
 
@@ -857,24 +858,24 @@ RUN printf '[Desktop Entry]\nType=Application\nName=Steam (Bureau)\nExec=env QT_
 # Picture" (apps.json, volontairement laissée telle quelle : elle marche
 # déjà pour Moonlight). Demande utilisateur (07/09) : pouvoir aussi utiliser
 # Steam Link (meilleur support manette dans certains cas) — lance Steam sur
-# wayland-1 via steam-link-launch.sh, qui l'isole sur son propre bus D-Bus
-# pour que xdg-desktop-portal-wlr (ScreenCast PipeWire, requis par Steam
-# Link pour streamer un jeu) se lie au bon compositeur au lieu du bureau
-# visible — voir le script pour le détail du bug (écran noir/-pipewire
-# requis) et sa confirmation en direct.
+# le KWin de streaming (dongle) et son bus bus-stream via
+# steam-link-launch.sh, pour que le portail KDE (ScreenCast PipeWire, requis
+# par Steam Link) capture le bon écran. Seulement avec STREAM_SERVER=sunshine :
+# avec Moonshine, ce KWin ne démarre pas, et Remote Play passe par « Steam
+# (Bureau) » sur le Plasma de Selkies (validé le 04/12).
 RUN printf '[Desktop Entry]\nType=Application\nName=Steam (Steam Link)\nExec=/usr/local/bin/scripts/steam-link-launch.sh\nIcon=steam\nTerminal=false\nCategories=Game;\n' \
       > /usr/share/applications/steam-link.desktop
 
 # « Réglages de l'écran (KDE) » (24/11, demande utilisateur) : systemsettings
-# est marqué OnlyShowIn=KDE, donc invisible dans le menu XFCE ; cette entrée
-# le rend accessible. Exec passe par kde-settings.sh, qui n'ouvre la fenêtre
-# que sous KWin (dongle) et notifie sinon. Les paquets KDE sont dans la
+# du bureau règle le Plasma du navigateur ; cette entrée règle l'écran du
+# KWin de streaming. Exec passe par kde-settings.sh, qui n'ouvre la fenêtre
+# que sous ce KWin (Sunshine + dongle) et notifie sinon. Les paquets KDE sont dans la
 # liste de paquets pacman plus haut (kwin, systemsettings, kscreen).
 RUN printf "[Desktop Entry]\nType=Application\nName=Réglages de l'écran (KDE)\nExec=/usr/local/bin/scripts/kde-settings.sh\nIcon=preferences-desktop-display\nTerminal=false\nCategories=Settings;\n" \
       > /usr/share/applications/steambox-reglages-ecran.desktop
 
-# "Retour au bureau" — ferme gamescope (et Steam avec) pour retrouver XFCE/
-# labwc en dessous, sans dépendre du menu Quitter de Steam.
+# "Retour au bureau" — ferme gamescope (et Steam avec) pour retrouver le
+# bureau Plasma en dessous, sans dépendre du menu Quitter de Steam.
 RUN printf '[Desktop Entry]\nType=Application\nName=Retour au bureau\nExec=/usr/local/bin/scripts/exit-to-desktop.sh\nIcon=go-home\nTerminal=false\nCategories=System;\n' \
       > /usr/share/applications/exit-to-desktop.desktop
 
@@ -887,7 +888,7 @@ RUN printf '[Desktop Entry]\nType=Application\nName=Retour au bureau\nExec=/usr/
 # libadwaita : les applis GNOME récentes ignorent le thème GTK choisi et ne
 # lisent que ~/.config/gtk-4.0/gtk.css — généré ici (install.sh -l) puis
 # déplacé dans /usr/share/themes/WhiteSur-Dark/libadwaita, relié par
-# labwc-session.sh si l'utilisateur n'a pas le sien. Pièges de
+# plasma-session.sh si l'utilisateur n'a pas le sien. Pièges de
 # l'installateur, tous vécus le 26/09 :
 #   - -l refusé en root ("Do not run '--libadwaita' option with sudo!") :
 #     généré par un utilisateur temporaire (wsbuild), supprimé ensuite ;
@@ -1512,9 +1513,10 @@ RUN missing=0; \
 VOLUME /config
 # EXPOSE purement documentaire (audit B4, 31/08) : le conteneur tourne en
 # network_mode: host, cette directive n'a donc aucun effet — gardée comme
-# inventaire des ports réellement utilisés : 6080 noVNC, 47984/47989/47990
-# Sunshine (HTTPS/HTTP/Web UI), 47998-48000/udp flux vidéo/audio/contrôle,
-# 48010 RTSP, 5353/udp mDNS (svc-avahi, découverte Moonlight, 01/12).
+# inventaire des ports réellement utilisés : 6080 Selkies (bureau
+# navigateur), 47984/47989/47990 Moonshine ou Sunshine (HTTPS/HTTP/panneau
+# web), 47998-48000/udp flux vidéo/audio/contrôle, 48010 RTSP, 5353/udp mDNS
+# (répondeur de Moonshine, ou svc-avahi pour Sunshine).
 # 1337 (decky-loader) retiré de la liste (22/09) : decky
 # n'écoute que sur 127.0.0.1 (vérifié en direct, ss -ltnp), il n'est
 # joignable que par Steam dans le conteneur, jamais depuis le LAN.

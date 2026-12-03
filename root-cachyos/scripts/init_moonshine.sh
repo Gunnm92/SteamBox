@@ -30,14 +30,9 @@ if [ ! -f "${CONF}" ]; then
     # - Mode SteamOS : moonshine-gamescope (résolution et fréquence du
     #   client), -e pour l'intégration Steam de gamescope.
     # - EmulationStation : lancé tel quel (le bac à sable voit / et le home).
-    # env PIPEWIRE_REMOTE + SDL_AUDIO_DRIVER (02/12) : sans gestionnaire
-    #   systemd utilisateur (cgroup du conteneur en lecture seule), Moonshine
-    #   ne donne pas aux applis de dossier runtime privé : elles voient le
-    #   pipewire-0 du bureau Selkies, et SDL3 (PipeWire avant PulseAudio)
-    #   y envoyait le son (Longshot : son vers « selkies », rien dans
-    #   Moonlight). Socket PipeWire inexistant + SDL sur PulseAudio : tout
-    #   passe par le serveur Pulse de Moonshine. À retirer quand moonshine-ds
-    #   fera un runtime privé sans gestionnaire systemd.
+    # Son des applis (04/12) : moonshine-ds ds5.3 leur donne un dossier
+    #   runtime privé même sans gestionnaire systemd ; le contournement
+    #   PIPEWIRE_REMOTE + SDL_AUDIO_DRIVER (02/12) n'est plus nécessaire.
     # application_scanner : jeux Steam installés listés dans Moonlight.
     cat > "${CONF}" <<EOF
 name = "$(hostname 2>/dev/null || echo SteamBox)"
@@ -56,33 +51,30 @@ dualsense = "usbip"
 title = "Bureau Plasma"
 command = ["/usr/local/bin/scripts/moonshine-desktop.sh"]
 boxart = "/usr/share/steambox/sunshine/desktop-plasma.png"
-env = { PIPEWIRE_REMOTE = "moonshine-sans-pipewire", SDL_AUDIO_DRIVER = "pulseaudio" }
 
 [[application]]
 title = "Steam Big Picture"
 command = ["/usr/local/bin/steam", "-gamepadui"]
 boxart = "/usr/share/steambox/sunshine/steam-bigpicture.png"
 steam_integration = true
-env = { WINEDLLOVERRIDES = "winewayland.drv=d", PIPEWIRE_REMOTE = "moonshine-sans-pipewire", SDL_AUDIO_DRIVER = "pulseaudio" }
+env = { WINEDLLOVERRIDES = "winewayland.drv=d" }
 
 [[application]]
 title = "Mode SteamOS (Gamescope)"
 command = ["/usr/bin/moonshine-gamescope", "-e", "--", "/usr/local/bin/steam", "-gamepadui"]
 boxart = "/usr/share/steambox/sunshine/steam-gamescope.png"
 steam_integration = true
-env = { PIPEWIRE_REMOTE = "moonshine-sans-pipewire", SDL_AUDIO_DRIVER = "pulseaudio" }
 
 [[application]]
 title = "EmulationStation"
 command = ["/opt/batocera-es/emulationstation"]
 boxart = "/usr/share/steambox/sunshine/emulationstation.png"
-env = { PIPEWIRE_REMOTE = "moonshine-sans-pipewire", SDL_AUDIO_DRIVER = "pulseaudio" }
 
 [[application_scanner]]
 type = "steam"
 library = "\$HOME/.local/share/Steam"
 command = ["/usr/local/bin/steam", "-gamepadui", "steam://rungameid/{game_id}"]
-env = { WINEDLLOVERRIDES = "winewayland.drv=d", PIPEWIRE_REMOTE = "moonshine-sans-pipewire", SDL_AUDIO_DRIVER = "pulseaudio" }
+env = { WINEDLLOVERRIDES = "winewayland.drv=d" }
 EOF
     echo "[init_moonshine] config par défaut écrite : ${CONF}"
 fi

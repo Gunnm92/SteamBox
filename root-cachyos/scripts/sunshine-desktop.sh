@@ -55,7 +55,7 @@ SRC_SUM=$(sha256sum "${SRC}/metadata.json" 2>/dev/null | cut -d' ' -f1)
 if [ ! -e "${SHELL_DIR}/metadata.json" ] || [ "$(cat "${SHELL_DIR}/.steambox-src" 2>/dev/null)" != "${SRC_SUM}" ]; then
     rm -rf "${SHELL_DIR}"
     mkdir -p "$(dirname "${SHELL_DIR}")"
-    cp -r "${SRC}" "${SHELL_DIR}"
+    cp -R "${SRC}" "${SHELL_DIR}"
     printf '%s' "${SRC_SUM}" > "${SHELL_DIR}/.steambox-src"
     python3 -I -c 'import json, sys
 p = sys.argv[1]

@@ -14,8 +14,9 @@ est commenté avec sa date et sa validation (« confirmé en direct »).
 
 ## Architecture
 
-Deux bureaux tournent côte à côte, pour séparer le bureau d'administration
-du flux de jeu :
+Le bureau d'administration et le flux de jeu sont séparés. Le schéma et les
+points ci-dessous décrivent aussi le mode Sunshine (`STREAM_SERVER=sunshine`) ;
+avec Moonshine (défaut), voir la section suivante :
 
 ```
                     ┌────────────────────────── conteneur SteamBox ─────────────────────────┐
@@ -23,8 +24,9 @@ du flux de jeu :
  Navigateur ──────► │ Selkies :6080 (HTTPS) ─► compositeur Selkies (wayland-1)              │
  (admin LAN)        │                            └─ KWin imbriqué (wayland-N) ─► Plasma     │
                     │                                                                       │
- Moonlight ───────► │ Sunshine :47984-48010 ──► KMS ─► KWin STREAM (stream/wayland-stream) │
- (jeu)              │      │                               └─ Steam gamepadui, jeux, Proton │
+ Moonlight ───────► │ Moonshine :47984-48010 (défaut) ─► son compositeur, une session       │
+ (jeu)              │      par client (bac à sable bwrap) ─► Steam, ES, jeux, Proton        │
+                    │ ou Sunshine (STREAM_SERVER=sunshine) ─► KMS ─► KWin STREAM (dongle)   │
                     │      └─ clavier/souris virtuels ─► libinput de KWin                   │
                     │      └─ uinput/uhid : manettes virtuelles ─► SDL/hidraw (Steam Input) │
                     │                                                                       │
@@ -77,13 +79,11 @@ du flux de jeu :
   par les devices virtuels uinput/uhid de Sunshine, lus par SDL et par Steam
   Input (hidraw — voir la règle udev
   [99-steambox-hidraw-fallback.rules](root-cachyos/etc/udev/rules.d/99-steambox-hidraw-fallback.rules)).
-  La DualSense virtuelle est en **USB** et non en Bluetooth comme dans le
-  Sunshine d'origine : Sunshine est compilé avec ce changement
-  (étape `sunshine-usb` de [Dockerfile.prebuilt](Dockerfile.prebuilt)). Il
-  est aussi patché pour envoyer les vibrations et les effets de
-  gâchette en 5 ms au plus, au lieu d'attendre jusqu'à 100 ms le prochain
-  paquet du client. Sans le passage en USB, les jeux à `libScePad` de
-  2022 (F1 22…) ignorent la manette.
+  La DualSense virtuelle est une vraie DualSense **USB** par USB/IP
+  (vhci-hcd : haptiques HD, haut-parleur, gâchettes), repli uhid : Sunshine
+  vient de la release [sunshine-ds](https://github.com/Gunnm92/sunshine-ds)
+  (`SUNSHINE_DS_TAG`), qui documente ses correctifs. Sans le passage en USB,
+  les jeux à `libScePad` de 2022 (F1 22…) ignorent la manette.
 
 ## Moonshine (serveur de streaming par défaut)
 
@@ -102,7 +102,7 @@ avec repli uhid. Steam Input marche sans CUSE (vrai `/dev/uinput` donné au bac
 | Choix du serveur | `STREAM_SERVER=moonshine` (défaut) ou `sunshine` (retour en arrière : sections suivantes, dongle requis) |
 | Configuration | `/config/.config/moonshine/config.toml`, écrite par [init_moonshine.sh](root-cachyos/scripts/init_moonshine.sh) si absente, modifiable depuis le panneau web (port `47990`) |
 | Applications | celles de Sunshine : **Bureau Plasma** (KWin imbriqué + plasmashell, `moonshine-desktop.sh`), **Steam Big Picture**, **Mode SteamOS (Gamescope)** (`moonshine-gamescope`), **EmulationStation**, et les jeux Steam installés (scanner) |
-| Son des applis | sans gestionnaire systemd (cgroup du conteneur en lecture seule), le bac à sable voyait le PipeWire du bureau : `PIPEWIRE_REMOTE` inexistant et `SDL_AUDIO_DRIVER=pulseaudio` dans l'`env` de chaque appli (02/12), pour que tout passe par le serveur Pulse de Moonshine |
+| Son des applis | chaque appli a son dossier runtime privé (moonshine-ds ds5.3, même sans gestionnaire systemd) : son son va au serveur Pulse de Moonshine, jamais au PipeWire du bureau |
 | Journaux | `MOONSHINE_LOG` (défaut `info` ; `info,moonshine=debug` pour diagnostiquer) |
 | Docker | `--security-opt systempaths=unconfined` en plus (bac à sable) ; `svc-moonshine` monte un second `/proc` (`/run/fullproc`), sans quoi bwrap échoue sous le runtime nvidia |
 | Client | moonlight-qt `ds5-low-latency` pour les haptiques HD et le haut-parleur de la manette |
@@ -151,7 +151,12 @@ de HDR).
 
 ### Steam Remote Play / Steam Link
 
-Au premier lancement de Steam dans la session streamée, une seule fois :
+Avec **Moonshine** (défaut) : lancer **Steam (Bureau)** sur le bureau
+navigateur (Selkies) ; Steam capture le Plasma de ce bureau par le portail KDE
+(validé le 04/12). L'image a la taille de la fenêtre du navigateur. L'entrée
+« Steam (Steam Link) » ne sert qu'avec Sunshine.
+
+Avec **Sunshine**, au premier lancement de Steam dans la session streamée, une seule fois :
 
 1. Se connecter en Moonlight sur l'application **Bureau**.
 2. Quand Steam demande le partage d'écran, choisir l'écran HDMI (le dongle)
@@ -204,7 +209,7 @@ Précisions (24/11, KWin) :
   MAME, snes9x, mGBA, melonDS, Flycast, Dolphin, PPSSPP, Beetle PSX/PCE,
   mupen64plus…).
 - **Frontends** : Steam gamepadui (jeux PC), Batocera EmulationStation (jeux rétro/arcade, entrée Moonlight « EmulationStation »).
-- **Bureau** : KDE Plasma (Dolphin avec miniatures et accès aux partages réseau `smb://`, Konsole, Kate, volume par plasma-pa, pavucontrol pour le volume par canal — dosage du surround des sorties Sunshine —, notifications de Plasma), thème GTK, icônes et curseur WhiteSur sombres pour les applis GTK (GTK 2/3/4 et libadwaita),
+- **Bureau** : KDE Plasma (Dolphin avec miniatures et accès aux partages réseau `smb://`, Konsole, Kate, Moniteur système (gestionnaire de tâches), volume par plasma-pa, pavucontrol pour le volume par canal — dosage du surround des sorties Sunshine —, notifications de Plasma), thème GTK, icônes et curseur WhiteSur sombres pour les applis GTK (GTK 2/3/4 et libadwaita),
   disposition clavier : `KEYBOARD_LAYOUT`/`KEYBOARD_VARIANT` pour Moonlight (passés au KWin de streaming en `XKB_DEFAULT_LAYOUT`/`VARIANT`) ; le bureau navigateur n'en impose aucune, le navigateur envoyant déjà les caractères tapés (un choix fait dans les Paramètres de Plasma est gardé).
 - **Divers** : Steam ROM Manager, Flips, Google Chrome, AppManager (gestion des AppImage).
 
@@ -233,16 +238,16 @@ make lint                  # shellcheck + hadolint (via Docker, rien à installe
 
 ### Composants précompilés
 
-Sunshine (DualSense USB), Batocera EmulationStation et freeimage ne sont
-**plus compilés à chaque
-`make push`**. [Dockerfile.prebuilt](Dockerfile.prebuilt) les construit à la
+Batocera EmulationStation et freeimage ne sont **plus compilés à chaque
+`make push`** (Sunshine et Moonshine viennent des releases de sunshine-ds et
+moonshine-ds, `SUNSHINE_DS_TAG` / `MOONSHINE_DS_TAG`, dernière par défaut). [Dockerfile.prebuilt](Dockerfile.prebuilt) les construit à la
 demande, et ils sont publiés en release GitHub du dépôt (`prebuilt-AAAAMMJJ-HHMM`).
 L'image télécharge la dernière release
 ([prebuilt-fetch](root-cachyos/build/prebuilt-fetch)).
 
 ```bash
-make prebuilt-check        # compare la dernière release à l'amont (dernier tag
-                           # Sunshine, HEAD d'ES, AUR freeimage)
+make prebuilt-check        # compare la dernière release à l'amont (HEAD d'ES,
+                           # AUR freeimage)
 make prebuilt              # compile tout dans prebuilt/out/ (aucun registre)
 make prebuilt-publish      # publie prebuilt/out/ en release GitHub (gh)
 make push                  # l'image prend la nouvelle release
@@ -251,8 +256,7 @@ make push PREBUILT_TAG=prebuilt-…   # revenir à une release précédente
 
 À relancer quand `prebuilt-check` signale une nouvelle version, ou si un build de l'image échoue sur
 « bibliothèque manquante … relancer make prebuilt ». CachyOS est une distribution rolling : une
-bibliothèque peut changer de soname. Surcharges possibles : `ES_REF`,
-`SUNSHINE_TAG`. Les deux Dockerfile partent de
+bibliothèque peut changer de soname. Surcharge possible : `ES_REF`. Les deux Dockerfile partent de
 `cachyos/cachyos-v3:latest`, revérifiée à chaque build (`--pull`).
 
 `wsquashfs-launcher` n'est pas dans l'image : il vit dans `/config/.local/bin`
@@ -342,16 +346,15 @@ root-cachyos/
   scripts/                  # sessions Plasma/KWin, init_*, lanceurs, steambox-env.sh (variables)
   build/                    # outils de build (gh-asset-url, install-appimage, prebuilt-fetch)
   usr/local/bin/            # install driver NVIDIA userspace (matché à l'hôte)
-Heroic Launcher/            # sauvegarde locale de bibliothèque Heroic (ignorée par git)
 ```
 
 ## Dépannage express
 
-- **Moonlight figé en basse résolution** → vérifier que `apps.json` contient
+- **Moonlight figé en basse résolution** (Sunshine) → vérifier que `apps.json` contient
   les `prep-cmd` (migré automatiquement depuis l'audit M2) et lire
   `/tmp/set-resolution.log` dans le conteneur.
 - **Manette PlayStation détectée mais boutons morts** → vérifier la règle
-  cgroup `c 242:* rmw` (voir docker-compose.yml) et l'existence de
+  cgroup hidraw (`c 240:* rmw` aujourd'hui, majeur dynamique : `grep hidraw /proc/devices` sur l'hôte) et l'existence de
   `/dev/hidrawN` dans le conteneur.
 - **Clavier faux (pas AZERTY), presse-papiers muet ou touches non ASCII
   perdues dans le navigateur** → Selkies n'envoie pas les entrées au KWin de
@@ -367,7 +370,7 @@ Heroic Launcher/            # sauvegarde locale de bibliothèque Heroic (ignoré
   XDG lui-même ; une AppImage Qt sans greffon Wayland passe en X11
   (`QT_QPA_PLATFORM="wayland;xcb"` dans la session).
 - **SteamBox absent de la liste de Moonlight** (ajout manuel par IP OK) →
-  `svc-avahi` doit tourner et Sunshine loguer « Avahi service … successfully
+  Moonshine s'annonce lui-même (son journal). En Sunshine : `svc-avahi` doit tourner et Sunshine loguer « Avahi service … successfully
   established » ; `avahi-browse -rt _nvstream._tcp` dans le conteneur doit
   le montrer. Il n'annonce que sur l'interface de la route par défaut
   (`AVAHI_INTERFACE` pour en choisir une autre), et sans publier d'adresse :

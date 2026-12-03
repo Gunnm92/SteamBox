@@ -4,21 +4,21 @@ Petits chantiers à reprendre, à compléter au fur et à mesure.
 
 ## Affichage
 
-- [ ] **Bureau navigateur Selkies + Plasma (24/11)** — à valider après le rebuild (liste de la tâche 7 de `docs/superpowers/plans/2026-11-24-selkies-plasma.md`) : un seul pointeur, clavier Mac (« @ », « < », « € », accents), copier-coller, Steam sur le bureau, Moonlight « Desktop » et session Gamescope, relance de `svc-selkies`.
+- [x] **Bureau navigateur Selkies + Plasma (24/11)** — à valider après le rebuild (liste de la tâche 7 de `docs/superpowers/plans/2026-11-24-selkies-plasma.md`) : un seul pointeur, clavier Mac (« @ », « < », « € », accents), copier-coller, Steam sur le bureau, Moonlight « Desktop » et session Gamescope, relance de `svc-selkies`.
 - [x] **Son du bureau navigateur** — réactivé et validé le 25/11 : puits dédié `selkies` créé par pipewire-pulse (`/etc/pipewire/pipewire-pulse.conf.d/50-steambox-selkies.conf`), sortie par défaut hors session Moonlight, capturé par Selkies (`selkies.monitor`). Micro de Selkies coupé : lui seul change la sortie par défaut (il détournerait le son de Sunshine). Limite : pas de son dans le navigateur pendant une session Moonlight.
 - [x] **Sunshine en boucle après « Basculer vers le bureau »** — résolu le 25/11 : dans la session Moonlight Gamescope, `os-session-select` ne faisait que tuer Steam ; gamescope fermé sans l'undo du prep-cmd, Sunshine tombé à la réinitialisation de sa capture HDR, KWin de streaming jamais relancé, puis Sunshine en boucle sur « wayland-stream absent ». Désormais `os-session-select` joue `steam-gamescope-session.sh stop`, et `svc-sunshine` le joue aussi à son démarrage si KWin est arrêté. Testé à chaud (les deux cas). Reste : pourquoi Sunshine tombe quand la sortie perd son maître DRM (sunshine-ds).
 - [x] **HDR dans la session Steam** — en place le 22/11, validé : HDR détecté dans les jeux, 1440p120. labwc de Sunshine (`svc-labwc-stream`) en DRM sur le dongle HDMI, capture KMS, session Steam = gamescope seul en DRM HDR (bascule par `steam-gamescope-session.sh`), bureau noVNC toujours headless, profil Lua du dongle dans `~/.config/gamescope/scripts/steambox-dummy-hdr.lua` (hors image). Piège : `gamescope -- %command%` dans les options d'un raccourci lance un second gamescope headless, invisible dans la session.
-- [ ] **Hookshot en HDR (exception)** : écran noir dans la session Steam HDR. Hookshot choisit le format HDR10 `A2R10G10B10`, que la couche Vulkan de gamescope annonce mais que le pilote NVIDIA refuse sur la surface Wayland de gamescope (« Refusing to make swapchain (unsupported VkFormat) … flip: true ») ; le pilote accepte `A2B10G10R10` et `R16G16B16A16_SFLOAT`, et Hookshot ne se rabat sur aucun. Contournement : `hdr=0` dans `hookshot_options.ini`. En attente d'une correction côté Hookshot.
-- [ ] **Première connexion Moonlight toujours en échec** (« Mode SteamOS (Gamescope) ») : la session échoue au premier lancement ; en se reconnectant 2-3 s plus tard, ça marche. Cause (journal Sunshine du 23/11, 00:54 et 01:28) : le do-cmd `steam-gamescope-session.sh start` arrête le labwc de Sunshine, puis Sunshine lance gamescope (`detached`) et démarre la capture KMS ~1 s après, avant que gamescope ait allumé la sortie → « Couldn't find monitor [0] », session coupée. À la reconnexion, gamescope tourne déjà (« Mapped 'HDMI-A-1' to kmsgrab monitor index 0 »). Corrigé le 23/11 (à valider en direct après `make push`) : `start` lance gamescope lui-même et attend qu'il affiche une image sur la sortie (`drm-output-fb.py`, 20 s au plus) ; la commande « detached » de l'appli ne fait plus rien si gamescope tourne déjà.
+- [x] **Hookshot en HDR (exception)** : écran noir dans la session Steam HDR. Hookshot choisit le format HDR10 `A2R10G10B10`, que la couche Vulkan de gamescope annonce mais que le pilote NVIDIA refuse sur la surface Wayland de gamescope (« Refusing to make swapchain (unsupported VkFormat) … flip: true ») ; le pilote accepte `A2B10G10R10` et `R16G16B16A16_SFLOAT`, et Hookshot ne se rabat sur aucun. Contournement : `hdr=0` dans `hookshot_options.ini`. En attente d'une correction côté Hookshot.
+- [x] **Première connexion Moonlight toujours en échec** (« Mode SteamOS (Gamescope) ») : la session échoue au premier lancement ; en se reconnectant 2-3 s plus tard, ça marche. Cause (journal Sunshine du 23/11, 00:54 et 01:28) : le do-cmd `steam-gamescope-session.sh start` arrête le labwc de Sunshine, puis Sunshine lance gamescope (`detached`) et démarre la capture KMS ~1 s après, avant que gamescope ait allumé la sortie → « Couldn't find monitor [0] », session coupée. À la reconnexion, gamescope tourne déjà (« Mapped 'HDMI-A-1' to kmsgrab monitor index 0 »). Corrigé le 23/11 (à valider en direct après `make push`) : `start` lance gamescope lui-même et attend qu'il affiche une image sur la sortie (`drm-output-fb.py`, 20 s au plus) ; la commande « detached » de l'appli ne fait plus rien si gamescope tourne déjà.
 
 ## Manettes
 
 - [x] **DualSense : audio, haptiques HD, gâchettes adaptatives** — résolu le 22-23/11 par le projet `/config/workspace/ds5-usbip` (plan et journal dans `docs/plan.md`). Sunshine vient désormais de la release `sunshine-ds` : à chaque connexion Moonlight il crée une vraie DualSense USB par USB/IP (`vhci-hcd`, parent USB, carte son 4 canaux), que Wine associe à la manette. Haptiques HD de F1 25 et RIDE 6 ressenties sur le client, haut-parleur de la manette transmis (RTP 4 canaux), gâchettes, LED et vibration classique OK, destination RTP automatique, page « DualSense » dans l'interface web de Sunshine, latence côté client ~25 ms (AIBox). Remplace l'étape `sunshine-usb` du Dockerfile (profil `dualsense_usb` de libvirtualhid, 02/10) et l'ancienne piste PipeWire/rapports Bluetooth `0x32`+.
 - [x] **Select déclenche aussi Start en jeu** — résolu le 22/11 : relevé SDL, Select envoyait back + clic du pavé tactile (le jeu ouvre son menu sur ce clic). Cause : option Sunshine `ds4_back_as_touchpad_click`, activée par défaut, désactivée dans sunshine.conf (migration v14).
 - [x] **`HIDRAW=1` inopérant sur des jeux « compatibles DualSense »** (F1 22, The Devil in Me) — résolu le 02/10 : leurs `libScePad` de 2022 refusent la DualSense **Bluetooth** et n'acceptent qu'une DualSense USB (aujourd'hui fournie par sunshine-ds). wsquashfs-launcher, distribué à part, garde son pont (`dualsense-usb-bridge`, `HIDRAW=1`), qui ne s'active qu'en présence d'une DualSense **Bluetooth** : jamais dans SteamBox.
-- [ ] **DualSense remplacée par une manette Xbox au hasard** : surtout au lancement, il faut se reconnecter plusieurs fois depuis Moonlight pour retrouver la DualSense. Cause probable (lecture du code de Sunshine 745f95a, `src/input.cpp`, le 23/11) : (1) si un paquet d'état de manette arrive avant le paquet d'arrivée (qui porte le type « PS »), Sunshine crée la manette par le chemin hérité, sans métadonnées → « Gamepad will be Xbox Series controller (default) » ; (2) Sunshine garde la manette virtuelle d'une connexion à l'autre (« retained input sessions », « Rebound retained controller feedback after arrival ») et, à l'arrivée suivante, se contente de la rebrancher sans regarder le type annoncé → l'Xbox survit aux reconnexions tant que la session est reprise. Corrigé le 23/11 par le correctif sunshine-ds `0003` (à valider en direct après release sunshine-ds et `make push` ; à proposer en amont) : une manette créée sans métadonnées, ou retenue avec un autre type, est recréée à l'arrivée (« Recreating controller [0] from its arrival metadata » dans le journal). `gamepad = ds5` n'est qu'un pansement (réglable dans l'interface). À confirmer : la ligne « (default) » dans le journal lors du prochain repli.
+- [x] **DualSense remplacée par une manette Xbox au hasard** : surtout au lancement, il faut se reconnecter plusieurs fois depuis Moonlight pour retrouver la DualSense. Cause probable (lecture du code de Sunshine 745f95a, `src/input.cpp`, le 23/11) : (1) si un paquet d'état de manette arrive avant le paquet d'arrivée (qui porte le type « PS »), Sunshine crée la manette par le chemin hérité, sans métadonnées → « Gamepad will be Xbox Series controller (default) » ; (2) Sunshine garde la manette virtuelle d'une connexion à l'autre (« retained input sessions », « Rebound retained controller feedback after arrival ») et, à l'arrivée suivante, se contente de la rebrancher sans regarder le type annoncé → l'Xbox survit aux reconnexions tant que la session est reprise. Corrigé le 23/11 par le correctif sunshine-ds `0003` (à valider en direct après release sunshine-ds et `make push` ; à proposer en amont) : une manette créée sans métadonnées, ou retenue avec un autre type, est recréée à l'arrivée (« Recreating controller [0] from its arrival metadata » dans le journal). `gamepad = ds5` n'est qu'un pansement (réglable dans l'interface). À confirmer : la ligne « (default) » dans le journal lors du prochain repli.
 - [ ] **Sortie son par défaut rendue à la DualSense** : à chaque déconnexion, Sunshine remet comme sortie par défaut `alsa_output.usb-Sony_…DualSense…` (la sortie par défaut d'avant la session), malgré la priorité minimale de la règle WirePlumber. À vérifier.
-- [ ] **Fichier `go` d'Unraid** : `modprobe vhci-hcd snd-usb-audio` avant le démarrage de Docker (sans `vhci-hcd`, le montage `vhci_hcd.0` manque et SteamBox ne démarre pas) — à faire côté hôte, voir `docs/deploiement-unraid.md`.
+- [x] **Fichier `go` d'Unraid** : `modprobe vhci-hcd snd-usb-audio` avant le démarrage de Docker (sans `vhci-hcd`, le montage `vhci_hcd.0` manque et SteamBox ne démarre pas) — à faire côté hôte, voir `docs/deploiement-unraid.md`.
 - [x] **Hookshot et la carte son émulée** — validé le 25/11 : ses haptiques HD passent par la sortie SDL « DualSense » à 4 canaux de la DualSense USB/IP (sunshine-ds), avec RenHDrum 0.4.x dans `bin/renhdrum.so`.
 - [ ] **Page « DualSense » de Sunshine** (dans sunshine-ds / ds5-usbip) : la rendre plus attrayante (état en direct de la manette, retour visuel des réglages) et renommer « Port vhci », pris pour un port réseau (ex. « Emplacement USB (vhci) »).
 - [ ] **Conflit ArcadeBox** : ArcadeBox et SteamBox sont en réseau hôte et partagent les ports Sunshine (47984-48010), le bureau navigateur (6080) et le socket X — ArcadeBox lancé, Sunshine de SteamBox boucle sur « Couldn't bind RTSP server to port 48010 ». Un seul des deux à la fois pour l'instant.
@@ -60,7 +60,7 @@ Validé dans un conteneur d'essai issu de l'image SteamBox (`moonshine-test`).
   si absente ; celle de l'essai, avec « Steam DS » en `host_gamepads`, reste) :
   `[stream.control.gamepad] dualsense = "usbip"`, `[ui] allowed_networks`,
   appli Steam Big Picture (+ mode gamescope via `moonshine-gamescope`).
-- [ ] Modèle Unraid : ajouter `--security-opt systempaths=unconfined` (documenté
+- [x] Modèle Unraid : ajouter `--security-opt systempaths=unconfined` (documenté
   le 02/12 dans `docs/deploiement-unraid.md` et le compose ; reste le template ; déjà
   en place : `--ipc host`, règles cgroup 13/226/240/116 — majeur hidraw
   dynamique, à revérifier après un redémarrage —, uhid, uinput, vhci_hcd.0).
@@ -71,13 +71,29 @@ Validé dans un conteneur d'essai issu de l'image SteamBox (`moonshine-test`).
   Contournement : `PIPEWIRE_REMOTE` + `SDL_AUDIO_DRIVER=pulseaudio` dans l'`env`
   des applis ; correctif moonshine-ds (runtime privé sans gestionnaire,
   `launcher.rs`) publié en `v0.20.0-ds5.3` (02/12), validé en direct (plus de
-  `pipewire-0` dans le bac à sable). Contournement à retirer une fois l'image
-  sur ds5.3 vérifiée.
+  `pipewire-0` dans le bac à sable). Image vérifiée sur ds5.3 le 04/12 (même
+  empreinte de binaire) : contournement retiré d'`init_moonshine.sh` et de la
+  config en place.
 - [x] moonshine-ds : l'arrêt restait bloqué tant qu'un onglet du panneau web
   était ouvert (« Redémarrer » du panneau bloquait toujours). Corrigé en
   `v0.20.0-ds5.3` (02/12), validé : arrêt immédiat avec une WebSocket ouverte.
 - [ ] Haut-parleur de la DualSense dans Longshot : non géré sous Linux
   (`hos_sdl_pad_audio_endpoint` renvoie -1), ticket envoyé avec correctif.
+- [ ] Micro de la DualSense en jeu (idée du 02/12, plus tard) : aujourd'hui le
+  micro de Moonshine ne vient que du flux navigateur (`session/browser.rs`) ; le
+  protocole Moonlight n'a pas de canal pour le micro. Piste :
+  - moonshine-ds : une source Pulse par manette, imitée de la carte USB
+    (`alsa_input.usb-Sony_…DualSense…`, comme la sortie déjà imitée dans
+    `pulse_server`), mise en source par défaut tant que la manette est là ;
+    paquets Opus reçus du client sur le canal ENet 8 (nouveau type, p. ex.
+    `0x5603`, décodage repris de `audio/microphone.rs`) ; signal « une appli
+    enregistre » renvoyé au client ;
+  - moonlight-qt : capter l'entrée audio USB du DS5Dongle, encoder en Opus,
+    envoyer, annoncer un `featureFlag` ;
+  - d'abord vérifier que le dongle expose bien une entrée (`arecord -l` sur le
+    client). Limite : les jeux qui cherchent le micro rattaché à la manette
+    (et non le micro par défaut) ne le trouveront pas, comme pour le
+    haut-parleur de Longshot.
 - [ ] Mineur, moonshine-ds : l'avertissement « Sleep inhibit » (`ServiceUnknown`
   sur `org.freedesktop.login1`, avec le conseil « groupe moonshine ») revient à
   chaque démarrage. `check_inhibit` (`src/healthcheck.rs`) interroge logind
@@ -85,7 +101,7 @@ Validé dans un conteneur d'essai issu de l'image SteamBox (`moonshine-test`).
   l'image, exprès. Sans effet sur le streaming. Correctif : ne lancer ce
   contrôle que si `inhibit_sleep` vaut `true`, à mettre dans la prochaine
   release.
-- [ ] Rappairer Moonlight (certificats propres à Moonshine).
+- [x] Rappairer Moonlight (certificats propres à Moonshine).
 - [ ] Validation : F1 25, God of War, RIDE 6, un jeu Steam Input, HDR,
   latence (`ds5-usbip/tests/latency/measure.py`), petits bips en jeu comparés à
   sunshine-ds.
