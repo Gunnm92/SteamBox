@@ -3,9 +3,10 @@
 # tourner son propre compositeur Wayland (pixelflux, wayland-1), dans lequel
 # Plasma s'imbrique (svc-plasma). Remplace wayvnc + noVNC sur labwc headless :
 # le pointeur y était peint dans l'image capturée ET dessiné par le navigateur
-# (deux pointeurs, essai du 24/11). Ici KWin donne la forme du curseur à
-# Selkies, qui la fait afficher par le navigateur : un seul pointeur, sans
-# latence. Le bureau prend la taille de la fenêtre du navigateur.
+# (deux pointeurs, essai du 24/11). Ici seul KWin peint le curseur, dans
+# l'image (KWIN_FORCE_SW_CURSOR, plasma-session.sh) ; le navigateur n'en
+# affiche aucun (patch format_pixelflux_cursor, Dockerfile 1d, 03/12).
+# Le bureau prend la taille de la fenêtre du navigateur.
 XDG_RUNTIME_DIR="/run/user/$(id -u arcade)"
 # shellcheck source=../../../../scripts/steambox-env.sh
 . /usr/local/bin/scripts/steambox-env.sh

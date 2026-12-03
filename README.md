@@ -37,8 +37,8 @@ du flux de jeu :
   et fait tourner son propre compositeur (`wayland-1`, encodage NVENC) ;
   **Plasma** s'y imbrique (`startplasma-wayland`, son KWin sur le premier `wayland-N` libre,
   Xwayland à la demande). Le bureau prend la taille de la fenêtre du
-  navigateur, et le pointeur est dessiné par le navigateur (un seul pointeur,
-  sans latence). L'environnement de la session (`DISPLAY`, `WAYLAND_DISPLAY`,
+  navigateur, et le pointeur est peint par KWin dans l'image (un seul pointeur,
+  animations de Plasma comprises). L'environnement de la session (`DISPLAY`, `WAYLAND_DISPLAY`,
   bus, `XAUTHORITY`) est publié dans `$XDG_RUNTIME_DIR/steambox-desktop-session.env`.
   Sert à l'administration (fichiers, réglages, lancement manuel des apps),
   ou de stream web direct, **son compris** : Selkies capture le puits virtuel

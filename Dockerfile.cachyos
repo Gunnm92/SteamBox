@@ -1202,6 +1202,23 @@ RUN python3 -m venv /opt/selkies && \
     [ -x /opt/selkies/bin/selkies ] || { echo "FATAL: /opt/selkies/bin/selkies absent"; exit 1; } && \
     /opt/selkies/bin/python -c "import pixelflux, selkies" || { echo "FATAL: selkies/pixelflux non importables"; exit 1; }
 
+# ── 1d. Selkies : un seul curseur, celui de l'image (03/12) ─────────────────
+# KWin peint son curseur dans l'image (KWIN_FORCE_SW_CURSOR, plasma-session.sh)
+# pour garder les animations sans double curseur : pixelflux n'envoie jamais
+# « hide » quand KWin vide son curseur hôte, le navigateur gardait l'ancien.
+# Chaque événement curseur de pixelflux devient donc « hide » : le navigateur
+# n'en dessine aucun (cursor: none). Échec = build KO (Selkies modifié).
+RUN F="$(/opt/selkies/bin/python -c 'import selkies.display_utils as m;print(m.__file__)')" && \
+    /opt/selkies/bin/python - "$F" <<'PY' || { echo "FATAL: patch curseur Selkies non appliqué"; exit 1; }
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = '    if msg_type == "hide":\n        return {\n            "curdata": ""'
+assert s.count(old) == 1, "format_pixelflux_cursor introuvable"
+s = s.replace(old, '    if True:  # SteamBox : curseur peint par KWin dans l\'image\n        return {\n            "curdata": ""')
+open(p, "w").write(s)
+PY
+
 # ── 2. Driver NVIDIA userspace — matché à la version du host au démarrage ────
 # Le paquet Arch nvidia-utils suit la dernière release, pas forcément celle du
 # host. On réutilise l'approche .run (agnostique à la distro, déjà éprouvée

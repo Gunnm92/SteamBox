@@ -92,8 +92,15 @@ rm -f "${XDG_RUNTIME_DIR}/steambox-desktop-session.env" \
 
 # KWin imbriqué : WAYLAND_DISPLAY désigne son hôte (Selkies) ; DISPLAY est
 # celui que KWin créera pour son Xwayland, jamais un hérité.
+# KWIN_FORCE_SW_CURSOR (03/12) : curseur toujours peint par KWin dans
+# l'image, comme sur un vrai écran. Sans lui, KWin confie le curseur à
+# Selkies (navigateur) mais le reprend dans l'image dès qu'un effet anime
+# (effects->blocksDirectScanout()) ; il vide alors le curseur hôte, que
+# pixelflux 2.2.3 ignore (send_cursor_image : pas de « hide » sans tampon) :
+# deux curseurs. Le curseur navigateur est coupé en face (patch
+# format_pixelflux_cursor, Dockerfile 1d).
 unset DISPLAY
 export WAYLAND_DISPLAY=wayland-1 XDG_SESSION_TYPE=wayland \
     XDG_SESSION_DESKTOP=plasma DESKTOP_SESSION=plasma \
-    KWIN_WAYLAND_NO_PERMISSION_CHECKS=1
+    KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 KWIN_FORCE_SW_CURSOR=1
 exec startplasma-wayland
