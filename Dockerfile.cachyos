@@ -1406,6 +1406,29 @@ RUN W="$(/opt/selkies/bin/python -c 'import os,selkies;print(os.path.dirname(sel
     /opt/selkies/bin/python -c "import json,sys;p=sys.argv[1];m=json.load(open(p));m['name']=m['short_name']='SteamBox';json.dump(m,open(p,'w'))" "$W/manifest.json" && \
     { grep -q '<title>SteamBox</title>' "$W/index.html" && grep -q '"name": "SteamBox"' "$W/manifest.json"; } || { echo "FATAL: patch du bureau Selkies non appliqué"; exit 1; }
 
+# Barre du haut de Selkies (disposition « wish », 04/12, demande utilisateur) :
+# cachée au chargement, Ctrl+Maj+M la fait glisser. Aucun réglage Selkies ne
+# le fait : SELKIES_UI_SHOW_SIDEBAR=false la supprime, SELKIES_UI_LAYOUT
+# change de disposition. Son état caché, celui qui sort la barre de l'écran
+# (top:<état>?-(…):0), démarre à false dans le bundle minifié ; on le passe à
+# true. Les noms changent avec SELKIES_VERSION : 0 ou plusieurs
+# correspondances = build KO. La disposition reste au choix du navigateur.
+RUN W="$(/opt/selkies/bin/python -c 'import os,selkies;print(os.path.dirname(selkies.__file__)+"/selkies_web")')" && \
+    /opt/selkies/bin/python - "$W" <<'PY' || { echo "FATAL: barre Selkies non cachée au chargement"; exit 1; }
+import glob, re, sys
+f, = glob.glob(sys.argv[1] + "/assets/index-*.js")
+s = open(f).read()
+m = re.search(r"top:([A-Za-z_$][\w$]*)\?-\(", s)
+assert m, "état caché de la barre introuvable"
+start = s.rfind("function ", 0, m.start())
+body = s[start:m.start()]
+hits = list(re.finditer(r"\[" + re.escape(m.group(1)) + r",[A-Za-z_$][\w$]*\]=[A-Za-z_$][\w$]*\.useState\(!1\)", body))
+assert len(hits) == 1, f"{len(hits)} déclarations de l'état caché"
+h = hits[0]
+body = body[:h.start()] + h.group(0).replace("useState(!1)", "useState(!0)") + body[h.end():]
+open(f, "w").write(s[:start] + body + s[m.start():])
+PY
+
 # ── Lanceurs des AppImage (25/10) : les émulateurs ne sont plus dans l'image.
 # Ils sont installés par AppManager dans ~/Applications (persistant, /config).
 # Chaque lien porte le nom attendu par les scripts de jeux et apps.json ; le
