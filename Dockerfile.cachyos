@@ -359,10 +359,11 @@ RUN sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf && \
 # les cgroups app-*.scope que crée systemd : sous s6, sans systemd et dans un
 # conteneur non privilégié, elle restait vide. Mission Center rattache les
 # processus aux applis par leurs .desktop, sans systemd (seul son onglet
-# Services, qui interroge systemd, n'a rien à montrer ici).
+# Services, qui interroge systemd, n'a rien à montrer ici). nethogs : débit
+# réseau par processus de Mission Center (capacités posées plus bas, 1a3b'').
 RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
       seatd libinput \
-      plasma-desktop dolphin konsole kate plasma-pa pavucontrol mission-center \
+      plasma-desktop dolphin konsole kate plasma-pa pavucontrol mission-center nethogs \
       ffmpegthumbs wl-clipboard xclip \
       gvfs gvfs-smb smbclient \
       xdg-desktop-portal-gtk \
@@ -655,6 +656,12 @@ RUN fetch() { \
 # sandbox réseau de buildkit, cf. "could not isolate the network" pendant
 # pacman -Scc). xdg-desktop-portal (utilisé par waybar/Steam) crashe
 # immédiatement sans /usr/share/glib-2.0/schemas/gschemas.compiled.
+# Mission Center (04/12) : pas de fenêtre « Enabling Additional Values » au
+# premier lancement. Son script (pkexec) ne peut rien ici : la consommation
+# CPU (RAPL) est root seul sur un /sys en lecture seule, les ventilateurs
+# (nct6798) sont déjà lisibles, et nethogs reçoit ses capacités au build.
+RUN printf '[io.missioncenter.MissionCenter]\nfirst-time-running=false\n' \
+      > /usr/share/glib-2.0/schemas/90-steambox-missioncenter.gschema.override
 RUN glib-compile-schemas /usr/share/glib-2.0/schemas/
 
 # ── 1a3b. Cache MIME — même classe de hook pacman bloqué au build. Sans
@@ -674,6 +681,14 @@ RUN update-mime-database /usr/share/mime
 # affichait "pas de réseau" dans son téléchargeur de thèmes, connexion
 # pourtant fonctionnelle (confirmé en direct le 24/09).
 RUN setcap cap_net_raw+p /usr/bin/ping && getcap /usr/bin/ping | grep -q cap_net_raw
+
+# ── 1a3b''. Capacités de nethogs (04/12) : Mission Center le lance en
+# utilisateur pour le débit réseau par processus. Son script d'installation
+# pose aussi cap_dac_read_search et cap_sys_ptrace, absentes de l'ensemble
+# limite du conteneur (l'exec échouerait) et inutiles ici : les processus
+# observés appartiennent à l'utilisateur du bureau. Vérifié en direct le 04/12.
+RUN setcap cap_net_admin,cap_net_raw+ep /usr/bin/nethogs && \
+    getcap /usr/bin/nethogs | grep -q cap_net_admin
 
 # ── 1a3c'. Config xdg-desktop-portal-wlr (xfce-portals.conf) retirée le 24/11 :
 # plus de bureau XFCE ni de labwc. Les deux KWin utilisent kde-portals.conf,
