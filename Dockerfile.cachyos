@@ -353,13 +353,16 @@ RUN sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf && \
 # org.kde.plasma.desktop », essai du 24/11).
 # pavucontrol (18/11) : volume par canal des sorties Sunshine (dosage du
 # surround 5.1/7.1).
-# plasma-systemmonitor (04/12, demande utilisateur) : gestionnaire de tâches
-# de Plasma (processus, CPU/GPU/mémoire). Ses données viennent de
-# ksystemstats, déjà tiré par plasma-desktop et activé par D-Bus (pas de
-# systemd utilisateur nécessaire).
+# mission-center (04/12, demande utilisateur) : gestionnaire de tâches façon
+# Windows (applications, processus, CPU/GPU/mémoire/disque/réseau, « Fin de
+# tâche »). Il remplace plasma-systemmonitor, dont la page Applications lit
+# les cgroups app-*.scope que crée systemd : sous s6, sans systemd et dans un
+# conteneur non privilégié, elle restait vide. Mission Center rattache les
+# processus aux applis par leurs .desktop, sans systemd (seul son onglet
+# Services, qui interroge systemd, n'a rien à montrer ici).
 RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
       seatd libinput \
-      plasma-desktop dolphin konsole kate plasma-pa pavucontrol plasma-systemmonitor \
+      plasma-desktop dolphin konsole kate plasma-pa pavucontrol mission-center \
       ffmpegthumbs wl-clipboard xclip \
       gvfs gvfs-smb smbclient \
       xdg-desktop-portal-gtk \
