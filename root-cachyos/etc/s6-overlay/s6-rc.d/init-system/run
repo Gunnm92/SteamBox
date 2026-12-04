@@ -141,6 +141,40 @@ for HOST_INPUT_GID in $(stat -c %g /dev/input/event* 2>/dev/null | sort -u); do
     fi
 done
 
+# ── Utilisateurs de Plasma : avatar et nom affiché (04/12) ──────────────────
+# Les Paramètres de Plasma (kcm_users) passent par AccountsService, qui ne
+# liste que les comptes « humains » (UID >= UID_MIN, 1000). arcade a l'UID
+# de PUID (99 sur Unraid) : classé compte système, la liste était vide et
+# rien ne pouvait se modifier. Exception par le fichier du compte
+# (SystemAccount=false), vérifiée en direct (ListCachedUsers → User99).
+# Données d'AccountsService (ce fichier, avatars) gardées dans /config ;
+# le nom affiché vit dans /etc/passwd (couche de l'image) : sauvegardé à
+# l'arrêt du conteneur (cont-finish.d/accountsservice), remis ici.
+ACCOUNTS_DIR=/config/.local/state/steambox/AccountsService
+# Parents à arcade (home), seul le dossier d'AccountsService est à root.
+for d in /config/.local /config/.local/state /config/.local/state/steambox; do
+    [ -d "${d}" ] || install -d -o "${PUID}" -g "${PGID}" "${d}"
+done
+install -d -m 0755 -o root -g root "${ACCOUNTS_DIR}" "${ACCOUNTS_DIR}/icons"
+install -d -m 0700 -o root -g root "${ACCOUNTS_DIR}/users"
+if [ ! -L /var/lib/AccountsService ]; then
+    cp -an /var/lib/AccountsService/. "${ACCOUNTS_DIR}/" 2>/dev/null || true
+    rm -rf /var/lib/AccountsService
+    ln -s "${ACCOUNTS_DIR}" /var/lib/AccountsService
+fi
+ACCOUNTS_USER="${ACCOUNTS_DIR}/users/arcade"
+if ! grep -q '^SystemAccount=false' "${ACCOUNTS_USER}" 2>/dev/null; then
+    if grep -q '^\[User\]' "${ACCOUNTS_USER}" 2>/dev/null; then
+        sed -i '/^SystemAccount=/d; /^\[User\]/a SystemAccount=false' "${ACCOUNTS_USER}"
+    else
+        printf '[User]\nSystemAccount=false\n' > "${ACCOUNTS_USER}"
+    fi
+    chmod 0600 "${ACCOUNTS_USER}"
+fi
+if [ -f "${ACCOUNTS_DIR}/realname" ]; then
+    usermod -c "$(tr -d ':\n' < "${ACCOUNTS_DIR}/realname")" arcade || true
+fi
+
 # || echo (audit H1, 05/09) : ce oneshot tourne sous set -e et TOUS les
 # services longrun (labwc, sunshine, wayvnc...) en dépendent — avant ce
 # correctif, une seule exception dans un de ces scripts (ex: apps.json

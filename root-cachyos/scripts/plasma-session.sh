@@ -36,6 +36,19 @@ clear_kxkbrc_layout
 kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
 kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false
 
+# Miniatures des jeux de la ludothèque (04/12) : /config/games est un montage
+# fuse.shfs d'Unraid, que KIO 6.32 classe en stockage distant (fuse.* sans
+# /dev/, KMountPoint::isOnRemoteStorage). Il y applique alors la limite
+# MaximumRemoteSize, qui vaut 0 par défaut : aucune miniature, dont celle
+# des .wsquashfs (wsquashfs.thumbnailer, illustration lue par unsquashfs
+# -cat), qui font plusieurs Gio. Limite relevée à 1 Tio une seule fois
+# (marqueur [SteamBox]) ; un choix fait ensuite dans Dolphin (Configurer
+# Dolphin → Généralités → Aperçus) est gardé.
+if [ "$(kreadconfig6 --file kdeglobals --group SteamBox --key RemotePreviewsRaised)" != true ]; then
+    kwriteconfig6 --file kdeglobals --group PreviewSettings --key MaximumRemoteSize 1099511627776
+    kwriteconfig6 --file kdeglobals --group SteamBox --key RemotePreviewsRaised true
+fi
+
 # Fallbacks GTK3/4 (thème, icônes et curseur WhiteSur) pour les applis GTK,
 # écrits SEULEMENT s'ils manquent : sous Plasma, les Paramètres
 # (Apparence > Style des applications) les réécrivent, un choix de

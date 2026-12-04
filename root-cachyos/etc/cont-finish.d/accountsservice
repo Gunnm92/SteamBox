@@ -1,0 +1,9 @@
+#!/command/with-contenv bash
+# Nom affiché d'arcade (Paramètres de Plasma → Utilisateurs, 04/12) :
+# AccountsService l'écrit dans /etc/passwd, qui vit dans la couche de
+# l'image et disparaît à la recréation du conteneur. Sauvegardé ici à
+# l'arrêt, remis par init-system au démarrage suivant.
+dir=/config/.local/state/steambox/AccountsService
+[ -d "${dir}" ] || exit 0
+getent passwd arcade | cut -d: -f5 > "${dir}/realname.tmp" && mv "${dir}/realname.tmp" "${dir}/realname"
+exit 0
