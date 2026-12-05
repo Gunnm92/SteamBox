@@ -6,7 +6,7 @@ terminés sont retirés (historique dans git).
 ## Déjà repérés
 
 - [ ] **Steam Big Picture sans gamescope** : Steam ne reconnaît pas la fenêtre des jeux lancés par un raccourci (Heroic, wsquashfs) : sons d'interface, et Steam Input garde la manette. Cause (22/11) : Wine 11 ouvre ces jeux en Wayland natif sur wayland-1, Steam (client X11) ne voit que les fenêtres X11 — réduire Big Picture ne suffit pas, il navigue encore en fond. Contournement : `steam-bigpicture-launch.sh` impose le pilote x11 de Wine (perte de l'affichage Wayland natif dans cette session). Solution définitive à trouver pour garder Wayland.
-- [ ] **À valider après le prochain `make push`** (04/12) : avatar et nom affiché de Plasma gardés après la recréation du conteneur (AccountsService dans `~/.local/state/steambox`, nom remis par init-system ; à refaire une fois, l'ancienne image n'avait pas la sauvegarde) ; miniatures des `.wsquashfs` dans Dolphin (`MaximumRemoteSize` posé par `plasma-session.sh`).
+- [ ] **À valider après le prochain `make push`** (04/12) : avatar et nom affiché de Plasma gardés après la recréation du conteneur (AccountsService dans `~/.local/state/steambox`, nom remis par init-system ; à refaire une fois, l'ancienne image n'avait pas la sauvegarde). Miniatures des `.wsquashfs` dans Dolphin validées le 05/12 (ligne `Exec` corrigée dans wsquashfs-launcher 48b20ce, binaire publié avec son sha256 ; arrive par la mise à jour du lanceur, pas par l image).
 
 ## moonshine-ds
 
