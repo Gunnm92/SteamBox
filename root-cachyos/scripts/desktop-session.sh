@@ -20,3 +20,16 @@ R="${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR absent}"
     && mv -f "${R}/steambox-desktop-session.env.tmp" "${R}/steambox-desktop-session.env"
 
 /usr/local/bin/scripts/note-display.sh desktop
+
+# Activité courante (05/12) : kactivitymanagerd, activé par le bus (sans
+# systemd ni ksmserver pour la choisir), démarre sans activité courante quand
+# kactivitymanagerdrc n'a pas de [main] currentActivity — c'est le cas
+# depuis le 27/08. Il jette alors tous les événements d'ouverture : « Fichiers
+# récents » et « Emplacements récents » de Dolphin, et les récents du lanceur,
+# restent vides. La première activité est choisie seulement si aucune ne l'est.
+if [ -z "$(qdbus6 org.kde.ActivityManager /ActivityManager/Activities CurrentActivity 2>/dev/null)" ]; then
+    act=$(qdbus6 org.kde.ActivityManager /ActivityManager/Activities ListActivities 2>/dev/null | head -n1)
+    [ -n "${act}" ] && qdbus6 org.kde.ActivityManager /ActivityManager/Activities \
+        SetCurrentActivity "${act}" >/dev/null 2>&1
+fi
+true
