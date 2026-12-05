@@ -167,17 +167,16 @@
 # digest ne figeait que le socle (pacman.conf, trousseau, miroirs), resté au
 # 05/09 pendant deux mois. Chaque rebuild met tout à jour, socle compris :
 # make passe --pull pour que BuildKit vérifie la dernière base à chaque
-# build. Même base dans Dockerfile.prebuilt. Pour figer ponctuellement (base
+# build. Même base dans le dépôt batocera-es. Pour figer ponctuellement (base
 # amont cassée) : BUILD_ARGS += --build-arg CACHYOS_BASE=cachyos/cachyos-v3@sha256:…
 # dans local.mk.
 ARG CACHYOS_BASE=cachyos/cachyos-v3:latest
 
-# Composants précompilés (15/11) — Sunshine DualSense USB,
-# Batocera EmulationStation, xfce-panel-launcher et freeimage ne sont plus
-# compilés ici : Dockerfile.prebuilt les construit à la demande (make
-# prebuilt, quand make prebuilt-check signale une nouvelle version) et les
-# publie en release GitHub du dépôt (make prebuilt-publish) ; chaque bloc
-# ci-dessous les installe par root-cachyos/build/prebuilt-fetch.
+# Composants précompilés — plus rien n'est compilé ici. Batocera
+# EmulationStation et freeimage viennent des releases de Gunnm92/batocera-es
+# (05/12, ex-Dockerfile.prebuilt du 15/11), Sunshine de Gunnm92/sunshine-ds,
+# Moonshine de Gunnm92/moonshine-ds ; installés par
+# root-cachyos/build/prebuilt-fetch ou gh-asset-url.
 
 FROM ${CACHYOS_BASE}
 
@@ -566,12 +565,10 @@ RUN chmod +x /usr/local/bin/systemctl
 COPY root-cachyos/build/ /usr/local/lib/steambox-build/
 RUN chmod +x /usr/local/lib/steambox-build/*
 
-# PREBUILT_TAG (15/11) : release GitHub des composants précompilés
-# (Dockerfile.prebuilt), lue par prebuilt-fetch ; vide = dernière release.
-# make push PREBUILT_TAG=prebuilt-AAAAMMJJ-HHMM pour revenir à une version.
-# PREBUILT_REPO : dépôt GitHub qui porte ces releases (fork : le sien).
-ARG PREBUILT_TAG=""
-ARG PREBUILT_REPO=Gunnm92/SteamBox
+# ES_TAG (05/12) : release de Gunnm92/batocera-es — ES et freeimage (vide =
+# dernière). make push ES_TAG=batocera-es-AAAAMMJJ-HHMM pour revenir à une
+# version.
+ARG ES_TAG=""
 # SUNSHINE_DS_TAG (22/11) : release de Gunnm92/sunshine-ds (vide = dernière).
 ARG SUNSHINE_DS_TAG=""
 # MOONSHINE_DS_TAG (02/12) : release de Gunnm92/moonshine-ds (vide = dernière).
@@ -579,9 +576,10 @@ ARG MOONSHINE_DS_TAG=""
 
 # freeimage (24/09) : dépendance d'exécution de Batocera EmulationStation
 # (bloc 1a7), retirée des dépôts officiels Arch (AUR-only). Paquet pacman
-# précompilé (Dockerfile.prebuilt) : pacman -U tire ses dépendances.
+# précompilé (release batocera-es) : pacman -U tire ses dépendances.
 RUN --mount=type=secret,id=github_token \
-    /usr/local/lib/steambox-build/prebuilt-fetch --pkg freeimage && \
+    PREBUILT_REPO=Gunnm92/batocera-es PREBUILT_TAG="${ES_TAG}" \
+      /usr/local/lib/steambox-build/prebuilt-fetch --pkg freeimage && \
     rm -rf /var/cache/pacman/pkg/*
 
 # Heroic (Epic/GOG/Amazon) : retiré de l'image (25/10). Installé comme AppImage
@@ -815,9 +813,9 @@ RUN --mount=type=secret,id=github_token \
 # de médias (./covers/, ./videos/, ./marquees/...), tels que RomM/Batocera
 # les écrivent — ES-DE, lui, ignore ces chemins (arborescence de médias
 # propre). Pas de paquet ni de release binaire : compilé depuis les sources
-# dans Dockerfile.prebuilt (options de build et ES_REF y sont documentés),
-# installé ici précompilé ; freeimage est installé plus haut (prebuilt-fetch
-# --pkg freeimage).
+# dans le dépôt batocera-es (options de build et ES_REF y sont documentés),
+# installé ici depuis sa release ; freeimage est installé plus haut
+# (prebuilt-fetch --pkg freeimage).
 # Les systèmes (es_systems.cfg) et réglages par défaut sont écrits au
 # démarrage par init_emulationstation.sh ; chaque jeu passe par
 # game-launch.sh. Thème Carbon (celui de Batocera, dépôt amont référencé
@@ -832,7 +830,8 @@ RUN --mount=type=secret,id=github_token \
 RUN --mount=type=secret,id=github_token \
     pacman -S --noconfirm --needed glu sdl2_mixer \
       libvlc vlc-plugins-base vlc-plugin-ffmpeg && \
-    /usr/local/lib/steambox-build/prebuilt-fetch batocera-es && \
+    PREBUILT_REPO=Gunnm92/batocera-es PREBUILT_TAG="${ES_TAG}" \
+      /usr/local/lib/steambox-build/prebuilt-fetch batocera-es && \
     [ -f /usr/share/locale/fr/LC_MESSAGES/emulationstation2.mo ] \
       || { echo "FATAL: traduction française d'ES absente"; exit 1; } && \
     git clone --depth 1 https://github.com/fabricecaruso/es-theme-carbon.git \
@@ -842,7 +841,7 @@ RUN --mount=type=secret,id=github_token \
       > /usr/share/applications/emulationstation.desktop && \
     rm -rf /var/cache/pacman/pkg/* && \
     if ldd /opt/batocera-es/emulationstation | grep -q "not found"; then \
-      echo "FATAL: bibliothèque manquante pour emulationstation (soname changé côté CachyOS : relancer make prebuilt)"; exit 1; \
+      echo "FATAL: bibliothèque manquante pour emulationstation (soname changé côté CachyOS : make build && make publish dans batocera-es)"; exit 1; \
     fi
 
 # Manettes par défaut d'ES (consulté quand ~/.emulationstation/es_input.cfg
@@ -974,7 +973,7 @@ RUN --mount=type=secret,id=github_token \
       /usr/local/lib/steambox-build/prebuilt-fetch sunshine-ds && \
     [ -f /usr/share/sunshine/web/index.html ] || { echo "FATAL: web UI Sunshine absente de l'archive"; exit 1; } && \
     if ldd /usr/bin/sunshine | grep -q "not found"; then \
-      echo "FATAL: bibliothèque manquante pour sunshine (soname changé côté CachyOS : relancer make prebuilt)"; exit 1; \
+      echo "FATAL: bibliothèque manquante pour sunshine (soname changé côté CachyOS : nouvelle release de sunshine-ds)"; exit 1; \
     fi
 
 # ── 1a7f. Moonshine (moonshine-ds, 02/12) — serveur de streaming par défaut

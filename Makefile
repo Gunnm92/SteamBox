@@ -45,17 +45,14 @@ ifdef GITHUB_TOKEN
 BUILD_ARGS  += --secret id=github_token,env=GITHUB_TOKEN
 endif
 
-# Composants précompilés (15/11) — Batocera ES, freeimage (Sunshine vient
-# de sunshine-ds depuis le 22/11, voir plus bas) : construits par
-# Dockerfile.prebuilt (make prebuilt, à la demande), publiés en release
-# GitHub de PREBUILT_REPO (make prebuilt-publish), téléchargés par make
-# build/push au lieu d'être recompilés. PREBUILT_TAG vide = dernière release ;
-# make push PREBUILT_TAG=prebuilt-AAAAMMJJ-HHMM pour revenir en arrière.
-# make prebuilt-check dit s'il faut relancer make prebuilt (nouvelle version
-# amont).
-PREBUILT_REPO ?= Gunnm92/SteamBox
-PREBUILT_TAG  ?=
-BUILD_ARGS   += --build-arg PREBUILT_REPO=$(PREBUILT_REPO)
+# Batocera ES et freeimage (05/12) : release de Gunnm92/batocera-es (dépôt
+# à part, ex-Dockerfile.prebuilt), téléchargés au lieu d'être recompilés.
+# Dernière release résolue ici, comme pour Sunshine ci-dessous ; make push
+# ES_TAG=batocera-es-AAAAMMJJ-HHMM pour revenir en arrière.
+ES_TAG ?= $(shell git ls-remote --tags --refs https://github.com/Gunnm92/batocera-es.git 'batocera-es-*' 2>/dev/null | sed 's|.*refs/tags/||' | sort -V | tail -1)
+ifneq ($(ES_TAG),)
+BUILD_ARGS   += --build-arg ES_TAG=$(ES_TAG)
+endif
 # Sunshine vient de la release de Gunnm92/sunshine-ds. Dernière release
 # résolue ici (23/11) et passée en argument : vide, l'étape d'installation de
 # Sunshine restait identique d'un build à l'autre et pouvait être reprise du
@@ -71,26 +68,18 @@ MOONSHINE_DS_TAG ?= $(shell git ls-remote --tags --refs https://github.com/Gunnm
 ifneq ($(MOONSHINE_DS_TAG),)
 BUILD_ARGS   += --build-arg MOONSHINE_DS_TAG=$(MOONSHINE_DS_TAG)
 endif
-ifneq ($(PREBUILT_TAG),)
-BUILD_ARGS   += --build-arg PREBUILT_TAG=$(PREBUILT_TAG)
-endif
 # Wine 32 bits (wine-tkg de Kron4ek/Wine-Builds) : vide = release la plus
 # récente qui publie l'archive staging-tkg-amd64 ; make push WINE32_TAG=11.20
 # pour en fixer une.
 ifneq ($(WINE32_TAG),)
 BUILD_ARGS   += --build-arg WINE32_TAG=$(WINE32_TAG)
 endif
-# Surcharges du build précompilé : ES_REF (branche/tag d'ES). Sunshine : voir
-# SUNSHINE_DS_TAG (release de Gunnm92/sunshine-ds).
-PREBUILT_ARGS = --build-arg BUILD_DATE="$(shell date -u +%Y-%m-%dT%H:%M:%SZ)" \
-                $(if $(ES_REF),--build-arg ES_REF=$(ES_REF))
-
-.PHONY: build push run stop logs clean lint help prebuilt prebuilt-publish prebuilt-check
+.PHONY: build push run stop logs clean lint help
 
 # Fichiers shell du dépôt : scripts de session/init, outils de build, et
 # les "run" s6 (shebang with-contenv, non reconnu par shellcheck d'où -s bash).
 SHELL_FILES  = root-cachyos/scripts root-cachyos/build root-cachyos/usr/local/bin \
-               root-cachyos/etc/s6-overlay/s6-rc.d prebuilt/check.sh
+               root-cachyos/etc/s6-overlay/s6-rc.d
 
 # Seul Dockerfile restant depuis le pivot Waybox -> SteamBox (Dockerfile et
 # Dockerfile.ubuntu supprimés — plus de variante webstation/Debian ni
@@ -111,28 +100,6 @@ push:
 		--file Dockerfile.cachyos \
 		--output type=image,name=$(PUSH_IMAGE),push=true$(if $(PUSH_INSECURE),$(comma)registry.insecure=true) \
 		.
-
-# Export local (type=local) : BuildKit renvoie les fichiers au client, ça
-# marche aussi avec un démon distant (docker-socket-proxy), sans registre.
-# Dossier vidé avant : l'export n'efface pas les fichiers d'un ancien build.
-prebuilt:
-	rm -rf prebuilt/out
-	$(BUILDX) $(PREBUILT_ARGS) \
-		--file Dockerfile.prebuilt \
-		--output type=local,dest=prebuilt/out \
-		.
-	@cat prebuilt/out/versions.txt
-
-prebuilt-publish:
-	@test -f prebuilt/out/versions.txt || { echo "prebuilt/out/ vide : lancer make prebuilt d'abord"; exit 1; }
-	tag=prebuilt-$$(date -u +%Y%m%d-%H%M) && \
-	gh release create "$$tag" --repo $(PREBUILT_REPO) --latest \
-		--title "Composants précompilés $$tag" --notes-file prebuilt/out/versions.txt \
-		prebuilt/out/*.tar.zst prebuilt/out/*.version prebuilt/out/versions.txt && \
-	echo "Publié : $$tag (pris par le prochain make push)"
-
-prebuilt-check:
-	@prebuilt/check.sh $(PREBUILT_REPO)
 
 run:
 	$(COMPOSE) up -d
@@ -167,18 +134,12 @@ lint:
 	$(DOCKER) run --rm -i hadolint/hadolint hadolint --no-color --failure-threshold warning \
 		--ignore DL3059 --ignore DL4006 --ignore DL3003 --ignore DL3010 --ignore DL3013 \
 		- < Dockerfile.cachyos
-	$(DOCKER) run --rm -i hadolint/hadolint hadolint --no-color --failure-threshold warning \
-		--ignore DL3059 --ignore DL4006 --ignore DL3003 --ignore DL3010 --ignore DL3013 \
-		- < Dockerfile.prebuilt
 
 help:
 	@echo "Targets:"
 	@echo "  lint     shellcheck + hadolint (via Docker)"
 	@echo "  build    Build l'image localement (--load)"
 	@echo "  push     Build + push vers $(PUSH_REGISTRY)$(if $(filter-out $(REGISTRY),$(PUSH_REGISTRY)), (tiree ensuite via $(REGISTRY)))"
-	@echo "  prebuilt          Compile les composants precompiles (Dockerfile.prebuilt) dans prebuilt/out/"
-	@echo "  prebuilt-publish  Publie prebuilt/out/ en release GitHub de $(PREBUILT_REPO) (gh)"
-	@echo "  prebuilt-check    Compare la derniere release a l'amont (faut-il relancer make prebuilt ?)"
 	@echo "  run      docker compose up -d"
 	@echo "  stop     docker compose down"
 	@echo "  logs     Suivre les logs du conteneur"
@@ -191,8 +152,7 @@ help:
 	@echo "  IMAGE          $(IMAGE)"
 	@echo "  TAG            $(TAG)"
 	@echo "  GITHUB_TOKEN   (non defini si vide)"
-	@echo "  PREBUILT_REPO  $(PREBUILT_REPO)  (releases des composants precompiles)"
-	@echo "  PREBUILT_TAG   $(if $(PREBUILT_TAG),$(PREBUILT_TAG),(derniere release))"
+	@echo "  ES_TAG         $(if $(ES_TAG),$(ES_TAG),(derniere release batocera-es))"
 	@echo "  WINE32_TAG     $(if $(WINE32_TAG),$(WINE32_TAG),(derniere release staging-tkg))"
-	@echo "  ES_REF                      surcharge de make prebuilt ; SUNSHINE_DS_TAG : release sunshine-ds"
+	@echo "  SUNSHINE_DS_TAG             $(if $(SUNSHINE_DS_TAG),$(SUNSHINE_DS_TAG),(derniere release sunshine-ds))"
 	@echo "  MOONSHINE_DS_TAG            $(if $(MOONSHINE_DS_TAG),$(MOONSHINE_DS_TAG),(derniere release moonshine-ds))"

@@ -239,26 +239,24 @@ make lint                  # shellcheck + hadolint (via Docker, rien à installe
 
 ### Composants précompilés
 
-Batocera EmulationStation et freeimage ne sont **plus compilés à chaque
-`make push`** (Sunshine et Moonshine viennent des releases de sunshine-ds et
-moonshine-ds, `SUNSHINE_DS_TAG` / `MOONSHINE_DS_TAG`, dernière par défaut). [Dockerfile.prebuilt](Dockerfile.prebuilt) les construit à la
-demande, et ils sont publiés en release GitHub du dépôt (`prebuilt-AAAAMMJJ-HHMM`).
-L'image télécharge la dernière release
-([prebuilt-fetch](root-cachyos/build/prebuilt-fetch)).
+Rien n'est compilé par `make push` : chaque composant compilé vient de la
+release d'un dépôt à part, la dernière par défaut, résolue par le Makefile.
 
-```bash
-make prebuilt-check        # compare la dernière release à l'amont (HEAD d'ES,
-                           # AUR freeimage)
-make prebuilt              # compile tout dans prebuilt/out/ (aucun registre)
-make prebuilt-publish      # publie prebuilt/out/ en release GitHub (gh)
-make push                  # l'image prend la nouvelle release
-make push PREBUILT_TAG=prebuilt-…   # revenir à une release précédente
-```
+| Composant | Dépôt | Variable |
+|---|---|---|
+| Batocera EmulationStation + freeimage | [batocera-es](https://github.com/Gunnm92/batocera-es) | `ES_TAG` |
+| Sunshine (DualSense USB) | [sunshine-ds](https://github.com/Gunnm92/sunshine-ds) | `SUNSHINE_DS_TAG` |
+| Moonshine | [moonshine-ds](https://github.com/Gunnm92/moonshine-ds) | `MOONSHINE_DS_TAG` |
 
-À relancer quand `prebuilt-check` signale une nouvelle version, ou si un build de l'image échoue sur
-« bibliothèque manquante … relancer make prebuilt ». CachyOS est une distribution rolling : une
-bibliothèque peut changer de soname. Surcharge possible : `ES_REF`. Les deux Dockerfile partent de
-`cachyos/cachyos-v3:latest`, revérifiée à chaque build (`--pull`).
+`make push ES_TAG=batocera-es-…` revient à une release précédente. Les
+archives sont installées par [prebuilt-fetch](root-cachyos/build/prebuilt-fetch).
+
+Une nouvelle version d'ES se publie dans batocera-es (`make check`, puis
+`make build && make publish`), puis `make push` ici. À faire aussi si le build
+de l'image échoue sur « bibliothèque manquante pour emulationstation » :
+CachyOS est une distribution rolling, une bibliothèque peut changer de soname.
+batocera-es part de la même base, `cachyos/cachyos-v3:latest`, revérifiée à
+chaque build (`--pull`).
 
 `wsquashfs-launcher` n'est pas dans l'image : il vit dans `/config/.local/bin`
 (le home persistant), installé par l'installeur de son dépôt, et son updater
@@ -333,9 +331,7 @@ passer par un VPN ou un reverse proxy authentifié en amont.
 
 ```
 Dockerfile.cachyos          # l'image — historique des architectures en tête
-Dockerfile.prebuilt         # composants précompilés (make prebuilt → release GitHub)
-Makefile                    # build/push/run/prebuilt (PROFILE, REGISTRY/IMAGE/TAG/GITHUB_TOKEN/PREBUILT_TAG)
-prebuilt/check.sh           # make prebuilt-check ; prebuilt/out/ = sortie de make prebuilt (ignorée)
+Makefile                    # build/push/run (PROFILE, REGISTRY/IMAGE/TAG/GITHUB_TOKEN/ES_TAG)
 docker-compose.yml          # compose générique, complété par l'override du profil
 docs/                       # configuration (profils, variables), déploiement Unraid
 profiles/

@@ -38,8 +38,8 @@ Décidé :
 
 Proposé, pas encore tranché :
 - code dans le dépôt SteamBox (`tools/steambox-games/`), compilé par une étape
-  `golang` du Dockerfile (plutôt qu'un dépôt à part avec releases, ou
-  `Dockerfile.prebuilt`) ;
+  `golang` du Dockerfile (plutôt qu'un dépôt à part avec releases, comme
+  batocera-es) ;
 - table en YAML, conventions de Batocera (`es_systems.yml`, clés de
   `batocera.conf`).
 

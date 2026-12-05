@@ -1,15 +1,13 @@
 #!/bin/bash
 # Installe un composant précompilé de SteamBox (outil de BUILD uniquement,
-# voir Dockerfile.cachyos) — archives produites par Dockerfile.prebuilt
-# (make prebuilt) et publiées en release GitHub du dépôt (make
-# prebuilt-publish), au lieu de recompiler à chaque make push.
+# voir Dockerfile.cachyos) — archive publiée en release GitHub d'un dépôt à
+# part (batocera-es, sunshine-ds), au lieu de recompiler à chaque make push.
 #
 # Usage : prebuilt-fetch <nom>          archive <nom>.tar.zst extraite dans /
 #         prebuilt-fetch --pkg <nom>    paquet <nom>.pkg.tar.zst, pacman -U
 #
-# PREBUILT_TAG (env) : tag de release ("prebuilt-AAAAMMJJ-HHMM"), vide =
-# dernière release. PREBUILT_REPO (env) : dépôt GitHub, Gunnm92/SteamBox par
-# défaut. La version embarquée (<nom>.version, même release) est affichée
+# PREBUILT_REPO (env, obligatoire) : dépôt GitHub des releases.
+# PREBUILT_TAG (env) : tag de release, vide = dernière release. La version embarquée (<nom>.version, même release) est affichée
 # dans le log du build.
 set -euo pipefail
 
@@ -19,7 +17,7 @@ if [ "${1:-}" = "--pkg" ]; then
     shift
 fi
 name="${1:?usage: prebuilt-fetch [--pkg] <nom>}"
-repo="${PREBUILT_REPO:-Gunnm92/SteamBox}"
+repo="${PREBUILT_REPO:?PREBUILT_REPO absent (dépôt GitHub des releases)}"
 tag="${PREBUILT_TAG:-}"
 here="$(dirname "$(readlink -f "$0")")"
 

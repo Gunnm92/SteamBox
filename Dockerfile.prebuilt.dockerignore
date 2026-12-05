@@ -1,4 +1,0 @@
-# Ignore par-Dockerfile (BuildKit) de Dockerfile.prebuilt : rien n'est copié
-# du dépôt, tout est cloné depuis l'amont (evdev-bridge, seule source
-# vendored, retiré le 24/11).
-*
