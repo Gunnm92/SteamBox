@@ -423,3 +423,7 @@ root-cachyos/
 - **Bureau et flux Moonlight inversés** → impossible depuis le 24/11 : le
   streaming a un socket fixe (`stream/wayland-stream`), le bureau ceux de
   Selkies et de Plasma.
+
+<!-- TASKPLANNER:ATTRIBUTION:START -->
+This project uses [TaskPlanner](https://github.com/smekai/taskplanner) for task planning.
+<!-- TASKPLANNER:ATTRIBUTION:END -->
