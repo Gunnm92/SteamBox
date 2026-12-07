@@ -1,34 +1,5 @@
 # Backlog
 
-## TASK-001: Steam Big Picture sans gamescope
-**Priority:** P2 | **Tags:** steam, wayland
-**Updated:** 2026-12-07 18:24
-
-Steam ne reconnaît pas la fenêtre des jeux lancés par un raccourci (Heroic,
-wsquashfs) : sons d'interface, et Steam Input garde la manette.
-
-**Cause (22/11) :** Wine 11 ouvre ces jeux en Wayland natif sur wayland-1,
-Steam (client X11) ne voit que les fenêtres X11 — réduire Big Picture ne suffit
-pas, il navigue encore en fond.
-
-**Contournement actuel :** `steam-bigpicture-launch.sh` impose le pilote x11 de
-Wine (perte de l'affichage Wayland natif dans cette session).
-
-À faire : trouver une solution définitive qui garde Wayland.
-
-### Plan
-
-Test du 07/12 sous Moonshine (appli « Steam Big Picture », compositeur ferriscope v0.4.0) :
-- Steam ne gère toujours pas Wayland : seule son interface CEF peut passer en Wayland (`--ozone-platform=wayland`). Le suivi des fenêtres de jeu reste X11.
-- Les jeux wsquashfs passent par Proton (umu), qui reste en X11 sans `PROTON_ENABLE_WAYLAND=1` : Steam les reconnaît (FC 27 : WaitingGameWindow → Completed). Le problème ne touche que les Wine 11 sans Proton (tkg).
-- Forcé en Wayland, FC 27 était tué au bout de 15 s (`wp_color_manager_v1`) : corrigé par ferriscope 0.5.1 (moonshine-ds ds5.5, TASK-010).
-
-Suite du 07/12 (moonshine-ds ds5.6) :
-- En Wayland natif, couleurs criardes et pas de HDR : la couche WSI de ferriscope écrasait le pass-through de Wine (moonshine-ds TASK-012, PR hgaiser/ferriscope#7). Corrigé dans la ds5.6 : FC 27 en Wayland natif, couleurs normales, HDR, Steam garde la partie (Completed, manette activée pour le jeu).
-- **Wayland par défaut** : `init_moonshine.sh` met `PROTON_ENABLE_WAYLAND=1` à la place de `winewayland.drv=d` (Steam Big Picture et jeux Steam), avec migration d'une config existante (copie `config.toml.avant-wayland`). Appliqué en prod le 07/12 ; pris en compte à la prochaine relance de Moonshine.
-- Reste : vérifier un jeu Wine 11 sans Proton (tkg), désormais en Wayland lui aussi (plus de `winewayland.drv=d`).
-
----
 ## TASK-005: Un plugin Decky ferme la page des propriétés des jeux dans Steam
 **Priority:** P2 | **Tags:** decky, steam, bug
 **Updated:** 2026-12-06 23:04
@@ -44,20 +15,6 @@ Decky Loader 3.3.1 est la dernière version stable (la 4.0.0 n'existe qu'en pré
 - Mako 5.0.0, en double (`pluginOrder` le nomme « MAKO - Frame Generation »)
 
 **Méthode :** désactiver les plugins par moitiés. Chaque essai demande de relancer Steam (nouvelle session Moonlight).
-
----
-## TASK-004: Doublons de systèmes dans game-systems.sh
-**Priority:** P3
-**Tags:** emulation, steambox-games
-**Updated:** 2026-12-06 04:36
-
-~10 systèmes sont définis **deux fois** dans `game-systems.sh` (le second
-écrase le premier sans prévenir) : `naomi`, `naomi2`, `model3`, `wii`,
-`gamegear`, `saturn` (yabause → kronos), `triforce`, `scummvm`, `konamilcd`,
-`namco2x6`, `fbneo`.
-
-À corriger avant ou pendant le chantier `steambox-games` (TASK-003) ; le
-routeur devra signaler les doublons.
 
 ---
 

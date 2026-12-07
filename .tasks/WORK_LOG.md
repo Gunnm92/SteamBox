@@ -13,6 +13,23 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-002 — 2026-12-07
+**What:** Validations d'après make push terminées : nom affiché de Plasma gardé à la recréation du conteneur (TASK-006).
+
+---
+
+## TASK-001 — 2026-12-07
+**What:** Steam Big Picture et jeux Steam en Wayland natif sous Moonshine ; contournement X11 retiré avec Sunshine.
+**Outcome:** Jeu Wine 11 sans Proton (tkg) non vérifié, jugé inutile.
+
+---
+
+## TASK-004 — 2026-12-07
+**What:** 11 systèmes en double retirés de game-systems.sh ; `make lint` refuse désormais tout doublon.
+**Decisions:** gardé la seconde définition (celle qui s'appliquait, commentée comme remplaçante) : table effective inchangée.
+
+---
+
 ## TASK-009 — 2026-12-07
 **What:** Sunshine retiré de l'image (services, scripts, paquets, variables, docs) ; Moonshine seul serveur, scripts restants relus.
 **Decisions:** gardés pour Moonshine : init-vhci (USB/IP), règle WirePlumber DualSense, jaquettes (dossier moonshine/, chemins migrés), clavier dans [compositor.keyboard].

@@ -1,5 +1,68 @@
 # Done
 
+## TASK-002: À valider après le prochain make push
+**Priority:** P1 | **Tags:** validation
+**Updated:** 2026-12-07 22:07
+
+Points à vérifier une fois l'image reconstruite par `make push` (notés le 04/12) :
+
+- [ ] Nom affiché de Plasma gardé après la recréation du conteneur. L'avatar est bien gardé (validé le 07/12), mais pas le nom : la sauvegarde de `cont-finish.d` passait après le SIGKILL de Docker. Corrigé par TASK-006 (oneshot `save-accountsservice`). Pour valider : régler le nom, recréer le conteneur, vérifier `~/.local/state/steambox/AccountsService/realname`, puis recréer une seconde fois et vérifier le nom dans Paramètres → Utilisateurs.
+
+Déjà fait :
+- miniatures des `.wsquashfs` dans Dolphin validées le 05/12 (ligne `Exec` corrigée dans wsquashfs-launcher 48b20ce, binaire publié avec son sha256 ; arrive par la mise à jour du lanceur, pas par l'image) ;
+- moonshine-ds v0.21.0-ds5.4 validée en jeu le 07/12, sans souci particulier.
+
+### Plan
+
+Validé (07/12, après le make push du soir) :
+- Nom affiché de Plasma gardé après recréation du conteneur (confirmé par l'utilisateur ; `realname` = « Arcade », remis dans le compte au démarrage) — correctif TASK-006.
+- Avatar gardé (07/12), miniatures .wsquashfs dans Dolphin (05/12), moonshine-ds ds5.4 en jeu (07/12).
+
+---
+## TASK-001: Steam Big Picture sans gamescope
+**Priority:** P2 | **Tags:** steam, wayland
+**Updated:** 2026-12-07 22:01
+
+Steam ne reconnaît pas la fenêtre des jeux lancés par un raccourci (Heroic,
+wsquashfs) : sons d'interface, et Steam Input garde la manette.
+
+**Cause (22/11) :** Wine 11 ouvre ces jeux en Wayland natif sur wayland-1,
+Steam (client X11) ne voit que les fenêtres X11 — réduire Big Picture ne suffit
+pas, il navigue encore en fond.
+
+**Contournement actuel :** `steam-bigpicture-launch.sh` impose le pilote x11 de
+Wine (perte de l'affichage Wayland natif dans cette session).
+
+À faire : trouver une solution définitive qui garde Wayland.
+
+### Plan
+
+Fait (07/12) :
+- Big Picture et jeux Steam en Wayland natif par défaut sous Moonshine (PROTON_ENABLE_WAYLAND=1, migration dans init_moonshine.sh, commit 62a1b77) ; Steam garde la partie (FC 27 : Completed, manette au jeu), HDR et couleurs corrects depuis moonshine-ds ds5.6 (ferriscope 0.5.1 + couche WSI corrigée).
+- Contournement X11 (steam-bigpicture-launch.sh, winewayland.drv=d) retiré avec Sunshine (TASK-009).
+- Non vérifié, jugé inutile par l'utilisateur : un jeu Wine 11 sans Proton (tkg) dans Big Picture.
+
+---
+## TASK-004: Doublons de systèmes dans game-systems.sh
+**Priority:** P3 | **Tags:** emulation, steambox-games
+**Updated:** 2026-12-07 22:00
+
+~10 systèmes sont définis **deux fois** dans `game-systems.sh` (le second
+écrase le premier sans prévenir) : `naomi`, `naomi2`, `model3`, `wii`,
+`gamegear`, `saturn` (yabause → kronos), `triforce`, `scummvm`, `konamilcd`,
+`namco2x6`, `fbneo`.
+
+À corriger avant ou pendant le chantier `steambox-games` (TASK-003) ; le
+routeur devra signaler les doublons.
+
+### Plan
+
+Fait (07/12) :
+- 11 premières définitions retirées de game-systems.sh (fbneo, gamegear, konamilcd, model3, namco2x6, naomi, naomi2, saturn, scummvm, triforce, wii) ; les secondes, voulues et commentées, restent. Table chargée identique avant/après (148 systèmes) : aucun changement de comportement.
+- `make lint` échoue désormais si une clé SYSTEMS[...] est définie deux fois (vérifié sur une copie avec doublon) ; --help à jour.
+- Reste pour TASK-003 : le futur routeur devra garder ce contrôle.
+
+---
 ## TASK-009: Suppression de Sunshine : Moonshine seul serveur de streaming, scripts revus pour Moonshine
 **Priority:** P1
 **Updated:** 2026-12-07 21:44
