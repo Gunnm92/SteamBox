@@ -1,5 +1,47 @@
 # Backlog
 
+## TASK-001: Steam Big Picture sans gamescope
+**Priority:** P2 | **Tags:** steam, wayland
+**Updated:** 2026-12-06 23:37
+
+Steam ne reconnaît pas la fenêtre des jeux lancés par un raccourci (Heroic,
+wsquashfs) : sons d'interface, et Steam Input garde la manette.
+
+**Cause (22/11) :** Wine 11 ouvre ces jeux en Wayland natif sur wayland-1,
+Steam (client X11) ne voit que les fenêtres X11 — réduire Big Picture ne suffit
+pas, il navigue encore en fond.
+
+**Contournement actuel :** `steam-bigpicture-launch.sh` impose le pilote x11 de
+Wine (perte de l'affichage Wayland natif dans cette session).
+
+À faire : trouver une solution définitive qui garde Wayland.
+
+### Plan
+
+Test du 07/12 sous Moonshine (appli « Steam Big Picture », compositeur ferriscope v0.4.0) :
+- Steam ne gère toujours pas Wayland : seule son interface CEF peut passer en Wayland (`--ozone-platform=wayland`). Le suivi des fenêtres de jeu reste X11.
+- Les jeux wsquashfs passent par Proton (umu), qui reste en X11 sans `PROTON_ENABLE_WAYLAND=1` : Steam les reconnaît (FC 27 : WaitingGameWindow → Completed). Le problème ne touche que les Wine 11 sans Proton (tkg).
+- Forcé en Wayland (`PROTON_ENABLE_WAYLAND=1`), FC 27 est tué au bout de 15 s : `Protocol error on wp_color_manager_v1 with code 1` (probablement `surface_exists`), puis `Failed to read events from the compositor`. Bloqué par moonshine-ds TASK-010.
+- Config Moonshine restaurée (`config.toml.avant-task001`). Le contournement `winewayland.drv=d` reste en place.
+
+---
+## TASK-005: Un plugin Decky ferme la page des propriétés des jeux dans Steam
+**Priority:** P2 | **Tags:** decky, steam, bug
+**Updated:** 2026-12-06 23:04
+
+Constaté le 06/12 dans une session Moonshine : la roue des propriétés d'un jeu (Big Picture ou overlay) affiche la page un instant, puis elle disparaît. Pareil sous gamescope. Avec Decky coupé (`/command/s6-svc -d /run/service/svc-decky-loader`, puis Steam relancé), la page reste ouverte. C'est donc Decky.
+
+Decky Loader 3.3.1 est la dernière version stable (la 4.0.0 n'existe qu'en préversion) : le coupable est probablement un plugin. Leurs journaux (`~arcade/.local/var/opt/decky-loader/logs/`) ne montrent aucune erreur à ce moment-là.
+
+**Plugins installés** (`~arcade/.local/var/opt/decky-loader/plugins`) :
+- SDH-CssLoader 2.1.3 (thèmes CSS) — suspect n° 1
+- decky-steamgriddb 1.8.1 (ajoute des entrées aux pages de jeux) — suspect n° 2
+- Decky-Framegen 0.11.15, LetMeReShade 1.8
+- Mako 5.0.0, en double (`pluginOrder` le nomme « MAKO - Frame Generation »)
+
+**Méthode :** désactiver les plugins par moitiés. Chaque essai demande de relancer Steam (nouvelle session Moonlight).
+
+---
 ## TASK-004: Doublons de systèmes dans game-systems.sh
 **Priority:** P3
 **Tags:** emulation, steambox-games
@@ -60,24 +102,5 @@ manque-t-elle ? Si oui, essai jetable de son module DuckStation (liens
 `/userdata` et binaires) avant de décider.
 
 Prérequis lié : TASK-004 (doublons de `game-systems.sh`).
-
----
-
-## TASK-001: Steam Big Picture sans gamescope
-**Priority:** P2
-**Tags:** steam, wayland
-**Updated:** 2026-12-06 04:36
-
-Steam ne reconnaît pas la fenêtre des jeux lancés par un raccourci (Heroic,
-wsquashfs) : sons d'interface, et Steam Input garde la manette.
-
-**Cause (22/11) :** Wine 11 ouvre ces jeux en Wayland natif sur wayland-1,
-Steam (client X11) ne voit que les fenêtres X11 — réduire Big Picture ne suffit
-pas, il navigue encore en fond.
-
-**Contournement actuel :** `steam-bigpicture-launch.sh` impose le pilote x11 de
-Wine (perte de l'affichage Wayland natif dans cette session).
-
-À faire : trouver une solution définitive qui garde Wayland.
 
 ---

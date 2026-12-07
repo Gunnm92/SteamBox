@@ -12,3 +12,10 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 
 ---
 ```
+
+## TASK-006 — 2026-12-07
+**What:** Nom affiché de Plasma sauvegardé dès le début de l'arrêt (oneshot `save-accountsservice`), au lieu de `cont-finish.d`.
+**Decisions:** `cont-finish.d` passait après l'arrêt de tous les services, donc après le SIGKILL de Docker (10 s).
+**Outcome:** À valider après make push (TASK-002).
+
+---
