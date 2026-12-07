@@ -148,8 +148,10 @@ done
 # rien ne pouvait se modifier. Exception par le fichier du compte
 # (SystemAccount=false), vérifiée en direct (ListCachedUsers → User99).
 # Données d'AccountsService (ce fichier, avatars) gardées dans /config ;
-# le nom affiché vit dans /etc/passwd (couche de l'image) : sauvegardé à
-# l'arrêt du conteneur (cont-finish.d/accountsservice), remis ici.
+# le nom affiché vit dans /etc/passwd (couche de l'image) : sauvegardé dès
+# le début de l'arrêt du conteneur (oneshot save-accountsservice, script
+# « down » ; l'ancien cont-finish.d passait après le SIGKILL de Docker,
+# 07/12), remis ici.
 ACCOUNTS_DIR=/config/.local/state/steambox/AccountsService
 # Parents à arcade (home), seul le dossier d'AccountsService est à root.
 for d in /config/.local /config/.local/state /config/.local/state/steambox; do
