@@ -1,7 +1,7 @@
 #!/bin/bash
 # Config Moonshine par défaut (02/12), posée seulement si absente (persistée
 # sur /config, modifiable depuis le panneau de Moonshine, port 47990), puis
-# migrations d'une config existante. Moonshine est le seul serveur de
+# disposition du clavier. Moonshine est le seul serveur de
 # streaming depuis le 07/12 (Sunshine retiré).
 set -e
 
@@ -27,7 +27,7 @@ if [ ! -f "${CONF}" ]; then
     # - Steam Big Picture : jeux Proton en Wayland natif
     #   (PROTON_ENABLE_WAYLAND=1, 07/12) : ferriscope donne à leur fenêtre
     #   l'app id Steam, et la couche WSI de moonshine-ds ds5.6 garde leurs
-    #   couleurs et le HDR. Avant : Wine forcé en X11 (winewayland.drv=d).
+    #   couleurs et le HDR.
     # - Mode SteamOS : moonshine-gamescope (résolution et fréquence du
     #   client), -e pour l'intégration Steam de gamescope.
     # - EmulationStation : lancé tel quel (le bac à sable voit / et le home).
@@ -96,53 +96,6 @@ EOF
     echo "[init_moonshine] config par défaut écrite : ${CONF}"
 fi
 
-# Migration (07/12) : une config d'avant forçait Wine en X11 pour Steam Big
-# Picture et les jeux Steam. Seule la ligne d'origine est remplacée : un env
-# modifié depuis le panneau reste tel quel. Copie gardée à côté.
-OLD_ENV='env = { WINEDLLOVERRIDES = "winewayland.drv=d" }'
-NEW_ENV='env = { PROTON_ENABLE_WAYLAND = "1" }'
-if grep -qxF "${OLD_ENV}" "${CONF}"; then
-    cp -p "${CONF}" "${CONF}.avant-wayland"
-    sed -i "s|^${OLD_ENV}\$|${NEW_ENV}|" "${CONF}"
-    echo "[init_moonshine] Wine en Wayland natif pour Steam (copie : ${CONF}.avant-wayland)"
-fi
-
-# Migration (07/12) : applis d'une config d'avant passées par
-# moonshine-app.sh (bus privé) et journalisées dans ~/.cache/moonshine.
-# Seules les commandes d'origine sont reprises : une appli modifiée depuis le
-# panneau reste telle quelle. Copie gardée à côté.
-LOG_DIR=/home/arcade/.cache/moonshine
-APP=/usr/local/bin/scripts/moonshine-app.sh
-MIGRATED=$(awk -v app="${APP}" -v logdir="${LOG_DIR}" '
-    function out(name) {
-        print "stdout = \"append:" logdir "/" name ".log\""
-        print "stderr = \"append:" logdir "/" name ".log\""
-    }
-    $0 == "command = [\"/usr/local/bin/scripts/moonshine-desktop.sh\"]" { print; out("bureau-plasma"); next }
-    $0 == "command = [\"/usr/local/bin/steam\", \"-gamepadui\"]" {
-        print "command = [\"" app "\", \"/usr/local/bin/steam\", \"-gamepadui\"]"; out("steam-big-picture"); next }
-    $0 == "command = [\"/usr/bin/moonshine-gamescope\", \"-e\", \"--\", \"/usr/local/bin/steam\", \"-gamepadui\"]" {
-        print "command = [\"/usr/bin/moonshine-gamescope\", \"-e\", \"--\", \"" app "\", \"/usr/local/bin/steam\", \"-gamepadui\"]"; out("mode-steamos"); next }
-    $0 == "command = [\"/opt/batocera-es/emulationstation\"]" {
-        print "command = [\"" app "\", \"/opt/batocera-es/emulationstation\"]"; out("emulationstation"); next }
-    $0 == "command = [\"/usr/local/bin/steam\", \"-gamepadui\", \"steam://rungameid/{game_id}\"]" {
-        print "command = [\"" app "\", \"/usr/local/bin/steam\", \"-gamepadui\", \"steam://rungameid/{game_id}\"]"; out("steam-jeu"); next }
-    { print }
-' "${CONF}")
-# Bureau Plasma : sa commande ne change pas ; déjà journalisé = déjà migré.
-if ! grep -q '^stdout = ' "${CONF}" && [ "${MIGRATED}" != "$(cat "${CONF}")" ]; then
-    cp -p "${CONF}" "${CONF}.avant-bus"
-    printf '%s\n' "${MIGRATED}" > "${CONF}"
-    echo "[init_moonshine] applis passées par moonshine-app.sh, journaux dans ${LOG_DIR} (copie : ${CONF}.avant-bus)"
-fi
-
-# Jaquettes (07/12) : dossier /usr/share/steambox/sunshine renommé moonshine
-# avec le retrait de Sunshine.
-if grep -q '"/usr/share/steambox/sunshine/' "${CONF}"; then
-    sed -i 's|"/usr/share/steambox/sunshine/|"/usr/share/steambox/moonshine/|' "${CONF}"
-    echo "[init_moonshine] jaquettes : /usr/share/steambox/moonshine"
-fi
-
 # Clavier (07/12) : KEYBOARD_LAYOUT/VARIANT (environnement du conteneur),
 # disposition du compositeur de Moonshine pour les touches de Moonlight
 # (ex. fr + mac pour un AZERTY Mac). Ajouté une fois, si la variable est
@@ -157,6 +110,7 @@ fi
 
 # Journaux des applis : dossier créé (Moonshine l'ouvre lui-même, hors bac à
 # sable) ; un journal de plus de 5 Mo passe en .old au démarrage.
+LOG_DIR=/home/arcade/.cache/moonshine
 install -d -o arcade -g "$(id -g arcade)" "${LOG_DIR}"
 find "${LOG_DIR}" -maxdepth 1 -name '*.log' -size +5M -exec mv -f {} {}.old \;
 

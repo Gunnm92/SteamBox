@@ -3,7 +3,7 @@
 Format de jaquette Moonlight (600×800), référencées par chemin absolu
 (`boxart`) dans `~/.config/moonshine/config.toml` (voir
 `scripts/init_moonshine.sh`). Dossier `sunshine/` jusqu'au 07/12 (retrait de
-Sunshine) : `init_moonshine.sh` corrige les chemins d'une config existante.
+Sunshine).
 
 - `desktop-plasma.png` : entrée « Bureau Plasma » (KWin imbriqué +
   plasmashell), même gabarit que les jaquettes Steam, avec le logo Plasma

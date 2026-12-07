@@ -71,7 +71,7 @@ groupe `input`), avec repli uhid ; sans le passage en USB, les jeux à
 
 | | |
 |---|---|
-| Configuration | `/config/.config/moonshine/config.toml`, écrite par [init_moonshine.sh](root-cachyos/scripts/init_moonshine.sh) si absente (migrations au démarrage pour une config existante), modifiable depuis le panneau web (port `47990`) |
+| Configuration | `/config/.config/moonshine/config.toml`, écrite par [init_moonshine.sh](root-cachyos/scripts/init_moonshine.sh) si absente, modifiable depuis le panneau web (port `47990`) |
 | Applications | **Bureau Plasma** (KWin imbriqué + plasmashell, [moonshine-desktop.sh](root-cachyos/scripts/moonshine-desktop.sh)), **Steam Big Picture**, **Mode SteamOS (Gamescope)** (`moonshine-gamescope`), **EmulationStation**, et les jeux Steam installés (scanner) |
 | Bus de session | chaque appli passe par [moonshine-app.sh](root-cachyos/scripts/moonshine-app.sh) (`dbus-run-session` dans le bac à sable) : les services D-Bus qu'elle active (portail, at-spi, kactivitymanagerd…) démarrent avec son affichage et meurent avec la session. `bus-moonshine` ne sert qu'à Moonshine lui-même |
 | Son des applis | chaque appli a son dossier runtime privé (moonshine-ds ds5.3, même sans gestionnaire systemd) : son son va au serveur Pulse de Moonshine, jamais au PipeWire du bureau |
