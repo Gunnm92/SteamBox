@@ -1,6 +1,6 @@
 #!/command/with-contenv bash
-# pipewire-pulse (compatibilité PulseAudio — c'est CE process que Sunshine
-# capture pour l'audio du stream, "sink-sunshine-stereo") — extrait de
+# pipewire-pulse (compatibilité PulseAudio du bureau navigateur : puits
+# « selkies » capturé par Selkies, 50-steambox-selkies.conf) — extrait de
 # wayland-session.sh en un vrai service s6 (audit M2, 05/09), même motif
 # que svc-pipewire/run et svc-wireplumber/run.
 XDG_RUNTIME_DIR="/run/user/$(id -u arcade)"

@@ -1,0 +1,24 @@
+#!/command/with-contenv bash
+# Droits de vhci-hcd pour la DualSense USB/IP de Moonshine (07/12 ; repris de
+# l'archive sunshine-ds, init-sunshine-ds-vhci, retirée avec Sunshine) :
+# /sys/devices/platform/vhci_hcd.0/attach et detach ouverts au groupe input,
+# pour que Moonshine (arcade) branche la manette sans root
+# ([stream.control.gamepad] dualsense = "usbip", init_moonshine.sh). Toujours
+# exit 0 : sans vhci-hcd utilisable, Moonshine retombe sur uhid.
+D=/sys/devices/platform/vhci_hcd.0
+
+if [ ! -d "${D}" ]; then
+    echo "[init-vhci] vhci-hcd absent : DualSense par uhid (sans haptiques HD)"
+    exit 0
+fi
+# Montage en lecture seule : rien à faire, sysfs n'est pas inscriptible.
+if [ ! -w "${D}/attach" ]; then
+    echo "[init-vhci] ${D}/attach non inscriptible (montage en lecture seule) : DualSense par uhid"
+    exit 0
+fi
+if chgrp input "${D}/attach" "${D}/detach" && chmod 0220 "${D}/attach" "${D}/detach"; then
+    echo "[init-vhci] attach/detach au groupe input (0220)"
+else
+    echo "[init-vhci] chgrp/chmod en échec sur ${D} : DualSense par uhid"
+fi
+exit 0

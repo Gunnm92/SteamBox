@@ -7,7 +7,7 @@ set -e
 # démarrage, effaçant celles compilées dans l'image (EXTRA_LOCALES, voir
 # Dockerfile) — vérifié après déploiement : de_DE/es_ES/it_IT/pt_BR absentes.
 
-mkdir -p /config/.config/sunshine /config/.local/share/Steam
+mkdir -p /config/.local/share/Steam
 
 # chown -R sur TOUT /config est un piège : /config/games n'est pas un
 # dossier de config du conteneur mais un montage séparé pointant vers la

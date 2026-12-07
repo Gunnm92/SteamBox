@@ -14,8 +14,8 @@ mkdir -p "${HOME}/.config" "${HOME}/.local/share"
 cd "${HOME}"
 
 # Bus D-Bus de session : service s6 à part (svc-dbus-session) — on attend
-# juste son socket. Plasma s'y installe : le streaming a son propre bus
-# (bus-stream).
+# juste son socket. Plasma s'y installe ; les sessions de Moonshine ont
+# chacune leur bus (moonshine-app.sh, moonshine-desktop.sh).
 for _ in $(seq 1 60); do
     [ -S "${XDG_RUNTIME_DIR}/bus" ] && break
     sleep 0.5

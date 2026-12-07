@@ -161,6 +161,11 @@
 #    ASCII s'il voit plus d'un autre socket wayland-<chiffres>, d'où le nom
 #    wayland-stream du streaming. KWin --virtual ne lisant aucune entrée,
 #    le dongle HDMI devient obligatoire pour Moonlight.
+# 10. Moonshine (moonshine-ds, 02/12), puis seul serveur de streaming le
+#    07/12 : Sunshine, son KWin de streaming, le dongle HDMI, Avahi et
+#    STREAM_SERVER retirés. Moonshine fait son propre compositeur (une
+#    session par client, à sa résolution), son serveur Pulse et son bac à
+#    sable ; le Bureau Plasma y passe par un KWin imbriqué.
 
 # Base "latest" (15/11), plus épinglée par digest (audit H2, 05/09) : le
 # build fait de toute façon un pacman -Syyu complet (Mesa, wlroots…), le
@@ -174,8 +179,9 @@ ARG CACHYOS_BASE=cachyos/cachyos-v3:latest
 
 # Composants précompilés — plus rien n'est compilé ici. Batocera
 # EmulationStation et freeimage viennent des releases de Gunnm92/batocera-es
-# (05/12, ex-Dockerfile.prebuilt du 15/11), Sunshine de Gunnm92/sunshine-ds,
-# Moonshine de Gunnm92/moonshine-ds ; installés par
+# (05/12, ex-Dockerfile.prebuilt du 15/11), Moonshine de
+# Gunnm92/moonshine-ds (seul serveur de streaming depuis le 07/12, Sunshine
+# retiré) ; installés par
 # root-cachyos/build/prebuilt-fetch ou gh-asset-url.
 
 FROM ${CACHYOS_BASE}
@@ -341,17 +347,15 @@ RUN sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf && \
 # lit le serveur HTTP de RGS comme son rgs_theme_upgrade, rsync fusionne le
 # loader d'arcade en gardant les réglages SteamBox.
 # kwin + xdg-desktop-portal-kde + libkscreen + systemsettings + kscreen
-# (24/11) : KWin pilote le dongle pour le streaming (svc-kwin-stream) ;
-# kcm_kscreen et kscreen-doctor (set-resolution.sh) y règlent la sortie ;
-# xdg-desktop-portal-kde fournit le ScreenCast/RemoteDesktop que Steam Link
-# utilise. plasma-desktop + dolphin + konsole + kate + plasma-pa (24/11) :
+# (24/11) : compositeur et réglages du bureau Plasma (Selkies) et du Bureau
+# Plasma de Moonshine (KWin imbriqué) ; xdg-desktop-portal-kde fournit
+# ScreenCast/RemoteDesktop au bureau. plasma-desktop + dolphin + konsole + kate + plasma-pa (24/11) :
 # bureau navigateur Plasma, imbriqué dans Selkies (svc-plasma), à la place
 # de labwc + XFCE (Thunar, Mousepad, xfce4-terminal, greffon son, notifyd :
 # plasmashell affiche lui-même les notifications). Sans plasma-desktop,
 # plasmashell quitte aussitôt (« starting invalid corona
 # org.kde.plasma.desktop », essai du 24/11).
-# pavucontrol (18/11) : volume par canal des sorties Sunshine (dosage du
-# surround 5.1/7.1).
+# pavucontrol (18/11) : volume par canal des sorties son du bureau.
 # mission-center (04/12, demande utilisateur) : gestionnaire de tâches façon
 # Windows (applications, processus, CPU/GPU/mémoire/disque/réseau, « Fin de
 # tâche »). Il remplace plasma-systemmonitor, dont la page Applications lit
@@ -378,9 +382,8 @@ RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
       lib32-libxkbcommon \
       ffmpeg \
       steam \
-      sunshine \
       gamemode mangohud lib32-gamemode lib32-mangohud \
-      dbus polkit networkmanager avahi \
+      dbus polkit networkmanager \
       xdg-desktop-portal \
       gamescope \
       libretro \
@@ -569,8 +572,6 @@ RUN chmod +x /usr/local/lib/steambox-build/*
 # dernière). make push ES_TAG=batocera-es-AAAAMMJJ-HHMM pour revenir à une
 # version.
 ARG ES_TAG=""
-# SUNSHINE_DS_TAG (22/11) : release de Gunnm92/sunshine-ds (vide = dernière).
-ARG SUNSHINE_DS_TAG=""
 # MOONSHINE_DS_TAG (02/12) : release de Gunnm92/moonshine-ds (vide = dernière).
 ARG MOONSHINE_DS_TAG=""
 
@@ -612,7 +613,7 @@ RUN mkdir -p /etc/NetworkManager && \
       > /etc/NetworkManager/NetworkManager.conf
 
 # UPower désactivé côté activation D-Bus (audit live, 05/09) — steamwebhelper
-# (CEF, lancé par Sunshine à chaque connexion Moonlight via "steam -gamepadui")
+# (CEF, lancé par Moonshine à chaque connexion Moonlight via "steam -gamepadui")
 # interroge org.freedesktop.UPower en continu pendant toute la durée d'une
 # session (API standard Chromium de statut batterie/alimentation). Ce
 # conteneur n'a pas de polkit fonctionnel (pas de logind sous s6, même cause
@@ -697,7 +698,7 @@ RUN setcap cap_net_admin,cap_net_raw+ep /usr/bin/nethogs && \
 # k_ECaptureFailedReasonPipewireRequired" après ~1 min de stream, confirmé
 # dans streaming_log.txt). On avait ce flag via l'auto-lancement Big Picture
 # retiré depuis — un wrapper le réapplique quel que soit le point d'entrée
-# (dock, menu applications, app Sunshine), /usr/local/bin passant avant
+# (dock, menu applications, app Moonshine), /usr/local/bin passant avant
 # /usr/bin dans le PATH.
 #
 # -steamos3 -steampal -steamdeck (31/08, decky-loader) : sans détecter un
@@ -871,26 +872,6 @@ RUN printf '[Desktop Entry]\nType=Application\nName=Steam\nExec=/usr/local/bin/s
 RUN printf '[Desktop Entry]\nType=Application\nName=Steam (Bureau)\nExec=env QT_QPA_PLATFORM=xcb /usr/local/bin/steam\nIcon=steam\nTerminal=false\nCategories=Game;\n' \
       > /usr/share/applications/steam-desktop.desktop
 
-# "Steam (Steam Link)" — raccourci séparé de l'entrée Sunshine "Steam Big
-# Picture" (apps.json, volontairement laissée telle quelle : elle marche
-# déjà pour Moonlight). Demande utilisateur (07/09) : pouvoir aussi utiliser
-# Steam Link (meilleur support manette dans certains cas) — lance Steam sur
-# le KWin de streaming (dongle) et son bus bus-stream via
-# steam-link-launch.sh, pour que le portail KDE (ScreenCast PipeWire, requis
-# par Steam Link) capture le bon écran. Seulement avec STREAM_SERVER=sunshine :
-# avec Moonshine, ce KWin ne démarre pas, et Remote Play passe par « Steam
-# (Bureau) » sur le Plasma de Selkies (validé le 04/12).
-RUN printf '[Desktop Entry]\nType=Application\nName=Steam (Steam Link)\nExec=/usr/local/bin/scripts/steam-link-launch.sh\nIcon=steam\nTerminal=false\nCategories=Game;\n' \
-      > /usr/share/applications/steam-link.desktop
-
-# « Réglages de l'écran (KDE) » (24/11, demande utilisateur) : systemsettings
-# du bureau règle le Plasma du navigateur ; cette entrée règle l'écran du
-# KWin de streaming. Exec passe par kde-settings.sh, qui n'ouvre la fenêtre
-# que sous ce KWin (Sunshine + dongle) et notifie sinon. Les paquets KDE sont dans la
-# liste de paquets pacman plus haut (kwin, systemsettings, kscreen).
-RUN printf "[Desktop Entry]\nType=Application\nName=Réglages de l'écran (KDE)\nExec=/usr/local/bin/scripts/kde-settings.sh\nIcon=preferences-desktop-display\nTerminal=false\nCategories=Settings;\n" \
-      > /usr/share/applications/steambox-reglages-ecran.desktop
-
 # "Retour au bureau" — ferme gamescope (et Steam avec) pour retrouver le
 # bureau Plasma en dessous, sans dépendre du menu Quitter de Steam.
 RUN printf '[Desktop Entry]\nType=Application\nName=Retour au bureau\nExec=/usr/local/bin/scripts/exit-to-desktop.sh\nIcon=go-home\nTerminal=false\nCategories=System;\n' \
@@ -956,34 +937,14 @@ RUN git clone -q https://github.com/vinceliuice/WhiteSur-icon-theme.git /tmp/wsi
       || { echo "FATAL: curseur WhiteSur non installé"; exit 1; } && \
     cd / && rm -rf /tmp/wsi /tmp/wsc
 
-# ── 1a7e. Sunshine en DualSense USB (02/10) — binaire précompilé à la place
-# de celui du paquet, gardé pour ses dépendances seules. Depuis le 22/11, il
-# vient de la release de sunshine-ds (github.com/Gunnm92/sunshine-ds, qui
-# documente ses correctifs) : DualSense USB/IP de ds5-usbip (haptiques HD,
-# repli uhid sans vhci-hcd), règle WirePlumber et oneshot s6 des droits vhci
-# dans la même archive. SUNSHINE_DS_TAG vide = dernière release. Web UI et
-# shaders viennent du même tag que le binaire : la web UI du paquet ne
-# correspondrait pas au binaire compilé (03/11), d'où l'effacement de
-# /usr/share/sunshine avant extraction. Avant le setcap de /usr/bin/sunshine
-# (plus bas), qu'une copie après effacerait.
-RUN --mount=type=secret,id=github_token \
-    echo "Sunshine : paquet CachyOS $(pacman -Q sunshine | cut -d' ' -f2), dépendances seules" && \
-    rm -rf /usr/share/sunshine && \
-    PREBUILT_REPO=Gunnm92/sunshine-ds PREBUILT_TAG="${SUNSHINE_DS_TAG}" \
-      /usr/local/lib/steambox-build/prebuilt-fetch sunshine-ds && \
-    [ -f /usr/share/sunshine/web/index.html ] || { echo "FATAL: web UI Sunshine absente de l'archive"; exit 1; } && \
-    if ldd /usr/bin/sunshine | grep -q "not found"; then \
-      echo "FATAL: bibliothèque manquante pour sunshine (soname changé côté CachyOS : nouvelle release de sunshine-ds)"; exit 1; \
-    fi
-
-# ── 1a7f. Moonshine (moonshine-ds, 02/12) — serveur de streaming par défaut
-# (STREAM_SERVER=moonshine, svc-moonshine) ; Sunshine reste dans l'image pour
-# revenir en arrière (STREAM_SERVER=sunshine). Release de
+# ── 1a7f. Moonshine (moonshine-ds, 02/12) — serveur de streaming Moonlight
+# (svc-moonshine), seul depuis le 07/12 (Sunshine retiré). Release de
 # github.com/Gunnm92/moonshine-ds : archive usr/ (binaire, moonshine-gamescope,
 # couche Vulkan WSI ferriscope, règles udev 60/72-moonshine). Moonshine fait
 # son propre compositeur, son serveur Pulse, son mDNS et son bac à sable
-# (bubblewrap, déjà dans l'image). Le oneshot init-sunshine-ds-vhci (archive
-# sunshine-ds, plus haut) ouvre aussi vhci-hcd à Moonshine.
+# (bubblewrap, déjà dans l'image). Le oneshot init-vhci (root-cachyos/etc)
+# lui ouvre vhci-hcd pour la DualSense USB/IP ; règle WirePlumber
+# 52-ds5-usbip pour la carte son de la manette.
 RUN --mount=type=secret,id=github_token \
     url=$(/usr/local/lib/steambox-build/gh-asset-url Gunnm92/moonshine-ds "${MOONSHINE_DS_TAG}" '/moonshine-ds-[^/]*-x86_64\.tar\.gz$') && \
     echo "Moonshine : ${url}" && \
@@ -1201,8 +1162,8 @@ RUN --mount=type=secret,id=github_token \
     rm -rf /tmp/flips.zip /tmp/flips
 
 # ── 1b. evdev-bridge retiré (24/11) : il injectait les entrées Moonlight
-# dans le labwc headless de Sunshine. Le KWin de streaming (seul depuis le
-# 24/11, dongle obligatoire) les lit lui-même par libinput.
+# dans le labwc headless de Sunshine. Moonshine (seul depuis le 07/12) les
+# injecte lui-même dans son compositeur.
 
 # ── 1c. Selkies — bureau navigateur (24/11, remplace wayvnc + noVNC) ─────────
 # Selkies fait tourner son propre compositeur Wayland (pixelflux, encodage
@@ -1284,54 +1245,7 @@ RUN groupadd -g "${PGID}" arcade 2>/dev/null || true && \
     useradd -l -m -u "${PUID}" -g "${PGID}" \
       -G wheel,video,input,render,audio,moonshine -s /bin/bash arcade && \
     echo "arcade ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers && \
-    mkdir -p /home/arcade/.config/sunshine && \
     chown -R arcade:arcade /home/arcade
-
-# cap_sys_admin ajouté (29/08, pivot Wayland) : Sunshine tourne en arcade
-# (non-root) — avoir CAP_SYS_ADMIN dans le conteneur (docker-compose.yml
-# cap_add) ne suffit pas, un process non-root ne l'a dans son set effectif
-# que si le binaire la porte en capacité fichier. Sans ça, confirmé en
-# direct : Sunshine échoue son accès KMS ("Failed to gain CAP_SYS_ADMIN"),
-# retombe sur le portail XDG/PipeWire, qui reste bloqué indéfiniment en
-# attente d'un consentement qu'il n'y a personne pour valider en headless —
-# le serveur web/streaming de Sunshine ne démarre jamais (aucun port
-# 47984-47990 en écoute), symptôme : "impossible de se connecter à Sunshine".
-#
-# +ep, pas +p seul (audit M8, 05/09) : une capacité de fichier "permitted"
-# (+p) seule n'est PAS automatiquement utilisable — un programme doit la
-# hisser lui-même du set permitted vers le set effectif (prctl/cap_set_proc)
-# avant de pouvoir réellement s'en servir. Sunshine le fait pour
-# CAP_SYS_ADMIN (l'accès KMS ci-dessus fonctionne bien), mais PAS pour
-# CAP_SYS_NICE — confirmé en direct (build prerelease 2026.902.143621,
-# 04/09) : "setpriority failed for nice -15/-10: Permission denied" à
-# répétition alors que le binaire portait déjà cap_sys_nice+p. +ep la rend
-# effective dès l'exec, sans que Sunshine ait quoi que ce soit à faire —
-# threads d'encodage/audio correctement priorisés sous charge CPU.
-#
-# CORRECTION (audit 22/09, vérifié en direct sur la prod) : +ep ne suffit
-# PAS pour CAP_SYS_NICE côté Sunshine. Le binaire porte bien
-# cap_sys_admin,cap_sys_nice=ep, mais Sunshine vide lui-même son set
-# effectif après son initialisation (CapEff=0 sur le process en cours) : ses
-# 18 threads tournaient tous en nice 0, et "setpriority failed for nice
-# -15/-10" apparaissait toujours dans sunshine.log. Le vrai correctif est
-# côté conteneur : --ulimit nice=40 (docker-compose.yml ulimits,
-# template Unraid — voir docs/deploiement-unraid.md), qui autorise un
-# process NON privilégié à descendre jusqu'à nice -20, sans capacité.
-# La capacité de fichier reste posée ici pour CAP_SYS_ADMIN (voir plus haut).
-#
-# « Error: Failed to gain CAP_SYS_ADMIN » à chaque « Creating encoder » au
-# démarrage (01/11) : sans conséquence, PAS le symptôme décrit plus haut.
-# Capture wlgrab (Wayland) ; pour son chemin CUDA, Sunshine ouvre la carte
-# DRM par son worker privilégié (kmsgrab.cpp, classe cap_sys_admin), qui
-# tente de reprendre CAP_SYS_ADMIN alors que Sunshine l'a déjà abandonnée
-# (CapPrm=0). L'ouverture réussit quand même (/dev/dri/card* en 666, voir
-# init-system). Le vrai symptôme reste l'absence de ports 47984-47990.
-#
-# Échec franc (22/09) au lieu d'un simple WARN : sans cette capacité,
-# Sunshine ne démarre jamais son serveur (voir plus haut) — une image
-# construite sans elle est inutilisable, autant le savoir au build.
-RUN setcap 'cap_sys_nice,cap_sys_admin+ep' "$(readlink -f /usr/bin/sunshine)" && \
-    getcap "$(readlink -f /usr/bin/sunshine)" | grep -q cap_sys_admin
 
 # PipeWire — même classe de correctif (audit M8, 05/09) : sans CAP_SYS_NICE
 # effective, PipeWire ne peut obtenir de priorité temps réel (SCHED_FIFO)
@@ -1340,8 +1254,8 @@ RUN setcap 'cap_sys_nice,cap_sys_admin+ep' "$(readlink -f /usr/bin/sunshine)" &&
 # ordonnancement normal, exposé aux craquements audio sous charge (jeu
 # gourmand, compilation de shaders). cap_add: SYS_NICE existe déjà côté
 # docker-compose ; il ne manquait que la capacité de fichier sur le binaire
-# réellement exécuté, comme pour Sunshine ci-dessus.
-# Contrairement à Sunshine, PipeWire garde bien cette capacité effective
+# réellement exécuté (comme pour Sunshine jusqu'au 07/12). PipeWire garde
+# bien cette capacité effective
 # (CapEff contient CAP_SYS_NICE, vérifié en direct le 22/09). Échec franc
 # (22/09) pour la même raison que Sunshine : un WARN noyé dans un log de
 # build de 12 Go n'est jamais lu.
@@ -1383,8 +1297,8 @@ RUN gtk-update-icon-cache -f /usr/share/icons/Papirus 2>/dev/null || true && \
 # l'ancien entrypoint.sh (boucle bash artisanale) entièrement.
 COPY root-cachyos/etc/ /etc/
 COPY root-cachyos/scripts/ /usr/local/bin/scripts/
-# Jaquettes Moonlight des apps Sunshine (30/09, style Wolf) : chemins absolus
-# dans apps.json (voir init_sunshine.sh, migration v10).
+# Jaquettes Moonlight des applis Moonshine (30/09, style Wolf) : chemins
+# absolus (boxart) dans config.toml (voir init_moonshine.sh).
 COPY root-cachyos/usr/share/steambox/ /usr/share/steambox/
 RUN chmod +x /usr/local/bin/scripts/*.sh /usr/local/bin/scripts/*.py && \
     find /etc/s6-overlay/s6-rc.d \( -name run -o -name finish \) -exec chmod +x {} \; && \
@@ -1483,7 +1397,7 @@ RUN pacman -Q > /etc/steambox-packages.txt
 # "/run/user/1000", qui ne correspond JAMAIS à l'UID réel d'arcade en
 # production (99 côté Unraid/PUID, voir docker-compose.yml) —
 # fausse pour tout ce qui l'hériterait sans la recalculer. Au moins trois
-# services de ce dépôt (svc-sunshine et ses voisins)
+# services de ce dépôt (svc-moonshine et ses voisins)
 # documentent déjà le bug exact que cette valeur causait et la
 # recalculent eux-mêmes via $(id -u arcade) — et c'est ce calcul qui
 # compte : l'export de init-system/run vers /run/s6/container_environment/
@@ -1554,9 +1468,9 @@ VOLUME /config
 # EXPOSE purement documentaire (audit B4, 31/08) : le conteneur tourne en
 # network_mode: host, cette directive n'a donc aucun effet — gardée comme
 # inventaire des ports réellement utilisés : 6080 Selkies (bureau
-# navigateur), 47984/47989/47990 Moonshine ou Sunshine (HTTPS/HTTP/panneau
-# web), 47998-48000/udp flux vidéo/audio/contrôle, 48010 RTSP, 5353/udp mDNS
-# (répondeur de Moonshine, ou svc-avahi pour Sunshine).
+# navigateur), 47984/47989/47990 Moonshine (HTTPS/HTTP/panneau web),
+# 47998-48000/udp flux vidéo/audio/contrôle, 48010 RTSP, 5353/udp mDNS
+# (répondeur de Moonshine).
 # 1337 (decky-loader) retiré de la liste (22/09) : decky
 # n'écoute que sur 127.0.0.1 (vérifié en direct, ss -ltnp), il n'est
 # joignable que par Steam dans le conteneur, jamais depuis le LAN.

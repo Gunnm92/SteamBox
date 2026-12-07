@@ -7,8 +7,9 @@
 # helper exited with unknown return code 1"). Résultat : uaccess ne
 # s'applique JAMAIS ici, les nodes hidraw/uhid gardent leurs permissions par
 # défaut (souvent root:root), inaccessibles à l'utilisateur arcade — casse
-# notamment le pavé tactile/gyro de la manette virtuelle DualSense que
-# Sunshine crée via uhid pour les clients Moonlight PS4/PS5.
+# notamment le pavé tactile/gyro de la manette virtuelle DualSense créée via
+# uhid pour les clients Moonlight PS4/PS5 (par Sunshine jusqu'au 07/12 ; par
+# Moonshine en repli sans vhci-hcd).
 #
 # Fix : GROUP="input" statique en plus de MODE="0660" — arcade est déjà
 # membre du groupe input (voir useradd -G wheel,video,input,render,audio
@@ -62,10 +63,8 @@ ACTION!="remove", SUBSYSTEM=="hidraw", KERNELS=="*057E:*", MODE="0660", GROUP="i
 # (src/core/profiles.cpp, make_dualsense_profile/make_dualshock4_profile)
 # donc la règle hidraw KERNELS=="*054C:*" ci-dessus reste valide telle
 # quelle ; seule cette règle input, basée sur le nom, doit être étendue.
-# Les deux motifs sont conservés (pas de OR possible en un seul match udev
-# glob) pour rester compatible avec le paquet Sunshine stable (inputtino,
-# toujours "Sunshine*") au cas où on reviendrait dessus.
-ACTION!="remove", SUBSYSTEM=="input", ATTRS{name}=="Sunshine*", MODE="0660", GROUP="input"
+# Le motif "Sunshine*" (paquet Sunshine stable, inputtino) a été retiré avec
+# Sunshine le 07/12.
 ACTION!="remove", SUBSYSTEM=="input", ATTRS{name}=="Wireless Controller", MODE="0660", GROUP="input"
 ACTION!="remove", KERNEL=="uhid", SUBSYSTEM=="misc", MODE="0660", GROUP="input"
 ACTION!="remove", KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", GROUP="input"

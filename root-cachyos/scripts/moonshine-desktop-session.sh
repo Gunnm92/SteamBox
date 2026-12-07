@@ -1,44 +1,22 @@
 #!/bin/bash
-# "detached" de l'entrée Sunshine "Desktop" : le KWin de streaming
-# (wayland-stream) ne lance rien lui-même, "Desktop" sous Moonlight donnait
-# un écran vide sans ce script (05/09). Lance plasmashell (panneau, menu,
-# fond) sur ce KWin depuis le 24/11 — XFCE (xfsettingsd, xfdesktop,
-# xfce4-panel) avant, retiré avec labwc.
+# Session du KWin imbriqué de l'entrée « Bureau Plasma » de Moonshine
+# (moonshine-desktop.sh, --exit-with-session) : lance plasmashell (panneau,
+# menu, fond) sur ce KWin. Fermer plasmashell ferme KWin, puis la session
+# Moonlight. Jusqu'au 07/12 : sunshine-desktop.sh, qui servait aussi le KWin
+# de streaming de Sunshine (bus-stream, fichier PID pour ses reconnexions).
 #
-# Bus bus-stream (celui du KWin de streaming, publié par
-# kwin-stream-session.sh) : plasmashell est unique PAR BUS, et le bureau
-# navigateur a déjà le sien sur le bus principal.
+# Dans le bac à sable de Moonshine : dossier runtime privé, bus de session
+# privé (dbus-run-session de moonshine-desktop.sh), WAYLAND_DISPLAY et
+# DISPLAY fournis par KWin.
 set -uo pipefail
 
-XDG_RUNTIME_DIR="/run/user/$(id -u)"
-export XDG_RUNTIME_DIR
-# shellcheck source=steambox-env.sh
-. /usr/local/bin/scripts/steambox-env.sh
-# Exports explicites plutôt que confiance dans l'héritage de l'environnement
-# de Sunshine : ce projet a déjà été pris en défaut plusieurs fois par une
-# variable supposée héritée qui ne l'était pas. Refus franc sans session
-# (pas de dongle, ou KWin arrêté par une session Mode SteamOS).
-# STEAMBOX_DESKTOP_NESTED=1 (02/12) : session du KWin imbriqué de moonshine-desktop.sh (entrée
-# « Bureau Plasma » de Moonshine), qui fournit lui-même WAYLAND_DISPLAY,
-# DISPLAY et le bus ; pas de session KWin de streaming à lire.
-if [ "${STEAMBOX_DESKTOP_NESTED:-}" = 1 ]; then
-    :
-elif ! stream_session_env; then
-    echo "[sunshine-desktop] session KWin de streaming absente (steambox-stream-session.env)" >&2
-    exit 1
-fi
 export XDG_CURRENT_DESKTOP=KDE QT_QPA_PLATFORM=wayland
 
-PIDFILE="${XDG_RUNTIME_DIR}/sunshine-desktop.pid"
-
-# Idempotent : Sunshine relance ce "detached" à chaque connexion à l'app
-# "Desktop", pas seulement au premier lancement. $$ est stable à travers le
-# exec plus bas (remplace l'image du process sans changer son PID) : ce
-# PID reste celui de plasmashell tant qu'il tourne.
-if [ -f "${PIDFILE}" ] && kill -0 "$(cat "${PIDFILE}" 2>/dev/null)" 2>/dev/null; then
-    exit 0
-fi
-echo "$$" > "${PIDFILE}"
+# Les services que le bus active (kactivitymanagerd, sans lequel plasmashell
+# n'affiche rien, kded6…) ont besoin de l'affichage du KWin imbriqué, que
+# KWin ne publie pas lui-même (07/12).
+dbus-update-activation-environment --all \
+    || echo "[moonshine-desktop-session] environnement non transmis au bus de session" >&2
 
 # Configuration à part (24/11) : le bureau navigateur fait tourner un autre
 # plasmashell avec le même HOME, et deux instances qui réécrivent le même

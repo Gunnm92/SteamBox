@@ -23,7 +23,7 @@ ln -sfn /config /home/arcade
 
 # ── Variables d'installation (steambox-env.sh) ─────────────────────────────
 # GPU détecté une fois ici et exporté vers les scripts init_* lancés plus
-# bas (init_sunshine choisit l'encodeur d'après lui). Rien n'est écrit dans
+# bas. Rien n'est écrit dans
 # container_environment pour les services : avec S6_KEEP_ENV=1, with-contenv
 # ne lit PAS ce dossier (no-op, vérifié le 25/09) — les services voient
 # directement l'environnement du conteneur (env_file du profil).
@@ -79,10 +79,11 @@ printf '%s' "${XDG_RUNTIME_DIR}" > /run/s6/container_environment/XDG_RUNTIME_DIR
 # /dev/uhid ajouté (audit 29/08, rumble manette jamais fonctionnel) :
 # contrairement à /dev/uinput (crw-rw---- root:input dès le passthrough
 # Docker), /dev/uhid arrivait en crw------- root:root — inaccessible à
-# arcade (Sunshine ne tourne pas root). Sunshine (libvirtualhid) crée ses
-# manettes virtuelles via l'interface uhid, PAS uinput seul — sans accès à
-# ce device, aucune manette virtuelle Sunshine ne peut être créée du tout
-# (ni tactile/gyro DualSense, ni rumble sur aucun type de manette). Une
+# arcade (le serveur de streaming ne tourne pas root). Il crée ses
+# manettes virtuelles via l'interface uhid (Sunshine jusqu'au 07/12 ;
+# Moonshine en repli sans vhci-hcd), PAS uinput seul — sans accès à ce
+# device, aucune manette virtuelle ne peut être créée du tout (ni
+# tactile/gyro DualSense, ni rumble sur aucun type de manette). Une
 # règle udev seule ne suffit pas ici : ce node vient d'un passthrough Docker
 # statique (--device), pas d'un événement udev interne au conteneur —
 # udevadm trigger ne le touche jamais, d'où ce chmod one-shot comme pour
@@ -194,7 +195,7 @@ fi
 # EmulationStation le 24/09) : il repeuple le dossier de cœurs utilisateur
 # (liens vers les cœurs pacman) vers lequel pointent les commandes RetroArch
 # de game-systems.sh.
-for script in init_system init_sunshine init_moonshine init_retroarch init_emulationstation; do
+for script in init_system init_moonshine init_retroarch init_emulationstation; do
     if [ -x "/usr/local/bin/scripts/${script}.sh" ]; then
         "/usr/local/bin/scripts/${script}.sh" || echo "[init-system] ${script}.sh a échoué (code $?) — on continue"
     fi

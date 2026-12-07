@@ -10,8 +10,9 @@ SDL initialisé une seule fois, et base d'un futur équivalent d'evmapy
 $XDG_RUNTIME_DIR/steambox-game (pid=, prefix=, rom=) ; sans jeu en cours,
 les manettes ne sont pas lues (coût nul entre deux parties).
 
-Lit les manettes via SDL — seule voie qui voit la DualSense virtuelle de
-Sunshine ici (pas de hid-playstation dans le noyau Unraid, evdev muet) — et
+Lit les manettes via SDL — seule voie qui voyait la DualSense virtuelle
+(uhid) de Sunshine ici (pas de hid-playstation dans le noyau Unraid, evdev
+muet), et qui lit aussi la DualSense USB/IP de Moonshine — et
 sur Hotkey (PS / Xbox / Guide) + Start tenus ensemble :
   - jeu Wine (prefix=) : wineserver -k sur le prefix du jeu, puis SIGKILL
     des processus restants de ce prefix ; wsquashfs-launcher démonte
@@ -20,7 +21,7 @@ sur Hotkey (PS / Xbox / Guide) + Start tenus ensemble :
 
 Clavier : Alt + F4 (Alt gauche ou droit), lu sur les périphériques
 /dev/input qui ont F4 et Alt (claviers réels et clavier virtuel de
-Moonlight / Sunshine). Lecture seule : le jeu reçoit aussi les touches.
+Moonlight). Lecture seule : le jeu reçoit aussi les touches.
 Même fermeture que la manette. Les claviers sont ouverts en début de
 partie et rescannés toutes les 5 s (branchement à chaud).
 """

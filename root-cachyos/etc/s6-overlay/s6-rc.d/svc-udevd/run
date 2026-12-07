@@ -19,7 +19,9 @@
 # jamais réellement démarrer.
 rm -f /run/udev/control
 
-# Nécessaire pour le hotplug (souris/clavier virtuels créés par Sunshine à
-# la connexion d'un client) : sans démon udev tournant en continu,
-# libinput (labwc) ne détecte jamais ces périphériques uinput.
+# Nécessaire pour le hotplug des périphériques créés à la connexion d'un
+# client Moonlight (DualSense USB/IP de Moonshine : droits de ses hidraw et
+# cartes son par les règles 60/72-moonshine et 99-steambox-*) : sans démon
+# udev tournant en continu, aucune règle ne s'applique à eux (Sunshine et
+# ses souris/claviers uinput avant le 07/12).
 exec /usr/lib/systemd/systemd-udevd

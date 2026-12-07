@@ -1,6 +1,6 @@
 # Carte son de la DualSense USB émulée par ds5-usbip (22/11) : haptiques HD.
 #
-# La DualSense de Sunshine (uhid) n'a ni carte son ni parent USB, les jeux ne
+# Une DualSense créée par uhid n'a ni carte son ni parent USB, les jeux ne
 # lui trouvent aucune sortie haptique. ds5-usbip l'émule en vrai périphérique
 # USB (vhci-hcd sur l'hôte) : HID + carte son 4 canaux sous le même parent,
 # ce qui donne à Wine le ContainerId qui lie la carte son à la manette.

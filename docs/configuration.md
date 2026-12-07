@@ -36,14 +36,11 @@ facultatives :
 |---|---|---|
 | `GAMES_DIR` | `/config/games` | Ludothèque au format Batocera : `roms/<système>/`, `bios/`, `saves/` |
 | `GAMES_ROMS_DIR`, `GAMES_BIOS_DIR`, `GAMES_SAVES_DIR` | `$GAMES_DIR/…` | Chaque dossier séparément |
-| `KEYBOARD_LAYOUT`, `KEYBOARD_VARIANT` | `us`, vide | Disposition XKB du clavier Moonlight (ex. `fr` + `mac`), passée au KWin de streaming en `XKB_DEFAULT_LAYOUT`/`XKB_DEFAULT_VARIANT`. Rien n'est écrit dans `kxkbrc` : le bureau navigateur (Selkies) reçoit déjà les caractères tapés et n'a pas de disposition imposée |
-| `STREAM_SERVER` | `moonshine` | Serveur de streaming Moonlight : `moonshine` (moonshine-ds, son propre compositeur, sans dongle) ou `sunshine` (sunshine-ds sur le KWin de streaming, dongle requis ; retour en arrière). Rappairer Moonlight après un changement |
+| `KEYBOARD_LAYOUT`, `KEYBOARD_VARIANT` | vide | Disposition XKB du clavier Moonlight (ex. `fr` + `mac`), écrite une fois dans `[compositor.keyboard]` de la config de Moonshine (`init_moonshine.sh`) ; ensuite, à régler depuis le panneau de Moonshine. Sans elle, Moonshine prend `us`. Rien n'est écrit dans `kxkbrc` : le bureau navigateur (Selkies) reçoit déjà les caractères tapés et n'a pas de disposition imposée |
 | `MOONSHINE_LOG` | `info` | Niveau des journaux de Moonshine (`info,moonshine=debug` pour diagnostiquer) |
-| `STREAM_OUTPUT` | `auto` | Sunshine seulement. Sortie streamée par Sunshine : `auto` (première sortie branchée du GPU, ex. dongle HDMI → DRM + capture KMS + HDR), `headless` (aucune sortie : streaming désactivé), ou un connecteur (`HDMI-A-1`). Le dongle est obligatoire pour Moonlight/Remote Play |
-| `AVAHI_INTERFACE` | route par défaut | Sunshine seulement (Moonshine s'annonce lui-même). Interface où Avahi annonce Sunshine en mDNS (découverte automatique dans Moonlight), ex. `br0` |
 | `DESKTOP_PASSWORD` | vide | Mot de passe du bureau navigateur (Selkies, port 6080, identifiant `arcade`) ; vide = sans authentification |
-| `LANG`, `LANGUAGE` | `en_US.UTF-8` | Langue du bureau, d'EmulationStation et de Sunshine |
-| `GPU_VENDOR` | `auto` | `nvidia` / `amd` / `intel` — choisit l'encodeur Sunshine (nvenc / vaapi) |
+| `LANG`, `LANGUAGE` | `en_US.UTF-8` | Langue du bureau et d'EmulationStation |
+| `GPU_VENDOR` | `auto` | `nvidia` / `amd` / `intel` — fabricant du GPU, détecté sinon (pilotes et réglages au démarrage) |
 | `LIBVA_DRIVER_NAME` | vide | `nvidia` sur GPU NVIDIA (AMD/Intel : détection libva) |
 
 Locales disponibles : `en_US` + `EXTRA_LOCALES` (build-arg, défaut

@@ -12,8 +12,9 @@ XDG_RUNTIME_DIR="/run/user/$(id -u arcade)"
 # kwin_wayland_wrapper, ksmserver, kded6 ou plasmashell orphelin garderait
 # wayland-0 et ses noms sur le bus principal — la nouvelle session prendrait
 # wayland-2, Selkies verrait deux candidats et perdrait les touches non ASCII.
-# Ciblés par nom exact ET par leur bus (celui du bureau, jamais bus-stream :
-# le KWin et le plasmashell de Moonlight ne sont pas touchés). Jamais de
+# Ciblés par nom exact ET par leur bus (celui du bureau : le KWin et le
+# plasmashell du Bureau Plasma de Moonshine, sur le bus privé de leur
+# session, ne sont pas touchés). Jamais de
 # pkill -f, qui se trouverait lui-même.
 # Adresse exacte, ou suivie de « ,guid=… » (services activés par le bus).
 BUS="^DBUS_SESSION_BUS_ADDRESS=unix:path=${XDG_RUNTIME_DIR}/bus(,|$)"

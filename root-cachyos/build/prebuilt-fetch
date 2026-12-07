@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installe un composant précompilé de SteamBox (outil de BUILD uniquement,
 # voir Dockerfile.cachyos) — archive publiée en release GitHub d'un dépôt à
-# part (batocera-es, sunshine-ds), au lieu de recompiler à chaque make push.
+# part (batocera-es), au lieu de recompiler à chaque make push.
 #
 # Usage : prebuilt-fetch <nom>          archive <nom>.tar.zst extraite dans /
 #         prebuilt-fetch --pkg <nom>    paquet <nom>.pkg.tar.zst, pacman -U

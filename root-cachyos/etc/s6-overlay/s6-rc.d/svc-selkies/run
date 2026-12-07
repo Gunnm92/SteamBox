@@ -59,11 +59,11 @@ ulimit -S -s 8192 2>/dev/null || true
 
 # Son (25/11) : Selkies capture le moniteur du puits « selkies », créé par
 # pipewire-pulse (/etc/pipewire/pipewire-pulse.conf.d/50-steambox-selkies.conf)
-# et sortie par défaut hors session Moonlight. La capture ne change jamais la
-# sortie par défaut ; seul le micro de Selkies le fait (il basculerait tout
-# le PipeWire partagé sur son puits et détournerait le son de Sunshine) :
-# micro coupé. Pendant une session Moonlight, le son va au puits de Sunshine
-# et le navigateur n'en a pas.
+# et sortie par défaut. La capture ne change jamais la sortie par défaut ;
+# seul le micro de Selkies le fait (il basculerait tout le PipeWire sur son
+# puits) : micro coupé. Il détournait alors le son de Sunshine, qui capturait
+# ce PipeWire ; Moonshine (seul depuis le 07/12) a son propre serveur Pulse
+# et n'est pas concerné.
 # HiDPI coupé par défaut (05/12) : avec, un écran 4K à 200 % demande un bureau
 # en 3840x2160 (pixels physiques), d'où un gros débit vidéo. Sans, le bureau
 # suit la fenêtre en pixels CSS (1920x1080 sur ce même écran), étiré par le

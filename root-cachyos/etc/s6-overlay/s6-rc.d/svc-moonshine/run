@@ -1,26 +1,14 @@
 #!/command/with-contenv bash
-# Moonshine (moonshine-ds, 02/12) : serveur de streaming Moonlight par défaut
-# (STREAM_SERVER=moonshine, voir steambox-env.sh). Contrairement à Sunshine,
-# il fait son propre compositeur (une session par client, à sa résolution),
-# son serveur Pulse, sa découverte mDNS et son bac à sable (bubblewrap) :
-# ni KWin de streaming, ni dongle HDMI, ni Avahi, ni setcap. DualSense en
-# USB/IP par vhci-hcd ([stream.control.gamepad] dualsense = "usbip",
-# init_moonshine.sh), droits sur attach/detach ouverts par le oneshot
-# init-sunshine-ds-vhci (archive sunshine-ds). Essai validé dans le conteneur
-# moonshine-test (moonshine-ds/test-local/run-test.sh), dont ce service
-# reprend les étapes ; le reste (groupe input de l'hôte, droits de
-# /dev/uinput et /dev/uhid, udevd) est déjà fait par init-system et
-# svc-udevd.
-# shellcheck source=../../../../scripts/steambox-env.sh
-. /usr/local/bin/scripts/steambox-env.sh
-
-if [ "${STREAM_SERVER}" != moonshine ]; then
-    echo "[moonshine] STREAM_SERVER=${STREAM_SERVER} : Moonshine non démarré"
-    exec sleep infinity
-fi
-if [ "${STREAM_SERVER_REQUESTED}" != moonshine ]; then
-    echo "[moonshine] STREAM_SERVER=${STREAM_SERVER_REQUESTED} inconnu (moonshine ou sunshine) : Moonshine"
-fi
+# Moonshine (moonshine-ds, 02/12) : serveur de streaming Moonlight, seul
+# depuis le 07/12 (Sunshine, son KWin de streaming, le dongle HDMI et Avahi
+# retirés). Il fait son propre compositeur (une session par client, à sa
+# résolution), son serveur Pulse, sa découverte mDNS et son bac à sable
+# (bubblewrap). DualSense en USB/IP par vhci-hcd ([stream.control.gamepad]
+# dualsense = "usbip", init_moonshine.sh), droits sur attach/detach ouverts
+# par le oneshot init-vhci. Essai validé dans le conteneur moonshine-test
+# (moonshine-ds/test-local/run-test.sh), dont ce service reprend les étapes ;
+# le reste (groupe input de l'hôte, droits de /dev/uinput et /dev/uhid,
+# udevd) est déjà fait par init-system et svc-udevd.
 
 XDG_RUNTIME_DIR="/run/user/$(id -u arcade)"
 
@@ -41,10 +29,12 @@ fi
 # réservations). Hérité par tout ce que lance Moonshine (Steam, jeux).
 ulimit -S -s 8192 2>/dev/null || true
 
-# Bus de session propre aux applis de Moonshine (Steam), séparé de celui du
-# bureau Selkies. Même nettoyage que svc-kwin-stream : dbus-daemon --fork se
-# détache (s6 ne l'arrête pas), son PID est noté et tué à la relance, mais
-# seulement si ce PID est bien un dbus-daemon de CE bus.
+# Bus de session de Moonshine lui-même, séparé de celui du bureau Selkies.
+# Ses applis ne s'en servent plus (07/12) : moonshine-app.sh et
+# moonshine-desktop.sh leur donnent un bus privé dans le bac à sable, car un
+# service activé par celui-ci démarrerait hors du bac à sable. dbus-daemon
+# --fork se détache (s6 ne l'arrête pas) : son PID est noté et tué à la
+# relance, mais seulement si ce PID est bien un dbus-daemon de CE bus.
 BUS="${XDG_RUNTIME_DIR}/bus-moonshine"
 OLD_PID=$(cat "${BUS}.pid" 2>/dev/null)
 OLD_CMD=$(tr '\0' ' ' < "/proc/${OLD_PID:-0}/cmdline" 2>/dev/null)

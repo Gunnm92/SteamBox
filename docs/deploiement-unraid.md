@@ -33,7 +33,7 @@ propre certificat (`nas.local`) ; Nginx Proxy Manager écoute en 18443.
 |---|---|
 | Nom du conteneur | `SteamBox` |
 | Hostname | `SteamBox` (stable — un changement invalide des verrous type Chrome `SingletonLock`) |
-| Network | `host` (requis : seatd/udev, découverte LAN de Moonshine/Sunshine) |
+| Network | `host` (requis : seatd/udev, découverte LAN de Moonshine) |
 | Console shell | bash |
 
 ## Variables d'environnement
@@ -46,9 +46,9 @@ propre certificat (`nas.local`) ; Nginx Proxy Manager écoute en 18443.
 | `NVIDIA_VISIBLE_DEVICES` | `GPU-993ff90a-304b-da13-1287-c533c1073ab4` | UUID de la RTX 3090 dédiée |
 | `NVIDIA_DRIVER_CAPABILITIES` | `all` | NVENC + graphique + compute |
 | `GAMES_DIR` | `/home/arcade/games/Batocera` | Ludothèque Batocera (roms/, bios/, saves/ s'en déduisent) — variable seule, aucun montage en plus |
-| `KEYBOARD_LAYOUT` | `fr` | Clavier Moonlight (KWin de streaming, Sunshine) ; le bureau navigateur n'en impose aucune |
+| `KEYBOARD_LAYOUT` | `fr` | Clavier Moonlight (`[compositor.keyboard]` de Moonshine, posé une fois) ; le bureau navigateur n'en impose aucune |
 | `KEYBOARD_VARIANT` | `mac` | AZERTY Mac |
-| `LANG` | `fr_FR.UTF-8` | Langue du bureau, d'ES et de Sunshine |
+| `LANG` | `fr_FR.UTF-8` | Langue du bureau et d'ES |
 | `LANGUAGE` | `fr_FR:fr` | |
 | `LIBVA_DRIVER_NAME` | `nvidia` | VA-API via nvidia-vaapi-driver |
 
@@ -62,18 +62,18 @@ l'image générique démarre en QWERTY, en anglais, et cherche les ROMs sous
 
 | Hôte | Conteneur | Rôle |
 |---|---|---|
-| `/mnt/user/appdata/steambox/` | `/config` | Home persistant d'`arcade` (configs, Steam, Sunshine). **Jamais** `/mnt/user/appdata/arcadebox` (structure incompatible) |
+| `/mnt/user/appdata/steambox/` | `/config` | Home persistant d'`arcade` (configs, Steam, Moonshine). **Jamais** `/mnt/user/appdata/arcadebox` (structure incompatible) |
 | `/mnt/user/Game` | `/config/games` | Bibliothèque de jeux complète, dont `Batocera/` (ROMs, BIOS, saves — accessible aussi via `/home/arcade/games/Batocera`, `/home/arcade` étant un symlink vers `/config`) — **ne jamais `chown -R`** (centaines de milliers de fichiers, voir init_system.sh) |
 | `/mnt/user/Download/` | `/config/Downloads` | |
-| `/dev/input/` | `/dev/input/` | Bind du **répertoire** entier : les périphériques uinput créés par Sunshine à chaque connexion apparaissent dynamiquement |
+| `/dev/input/` | `/dev/input/` | Bind du **répertoire** entier : les périphériques créés par Moonshine à chaque connexion apparaissent dynamiquement |
 
 ## Devices
 
 | Device | Rôle |
 |---|---|
 | `/dev/fuse` | wsquashfs-launcher (squashfuse / fuse-overlayfs) |
-| `/dev/uinput` | Clavier/souris virtuels Sunshine |
-| `/dev/uhid` | Manettes virtuelles Sunshine (libvirtualhid — rumble, tactile/gyro) |
+| `/dev/uinput` | Clavier/souris virtuels de Moonshine |
+| `/dev/uhid` | Manettes virtuelles de Moonshine en repli, sans vhci-hcd (rumble, tactile/gyro) |
 
 `/dev/dri` n'est **pas** listé : injecté par le runtime nvidia via
 `NVIDIA_VISIBLE_DEVICES`.
@@ -98,7 +98,7 @@ l'image générique démarre en QWERTY, en anglais, et cherche les ROMs sous
 (bubblewrap) monte son propre `/proc` ; Docker masque sinon une partie de
 `/proc` et `/sys` et le noyau le refuse. Le runtime nvidia masque encore
 `/proc/driver/nvidia/params` : `svc-moonshine` monte en plus un `/proc`
-complet dans `/run/fullproc`. Sans effet sur Sunshine (`STREAM_SERVER=sunshine`).
+complet dans `/run/fullproc`.
 
 **NET_ADMIN (audit live, 05/09)** — sans elle, udevd (pourtant root) ne peut
 pas rediffuser un uevent vers les écouteurs libudev après traitement d'une
@@ -118,21 +118,15 @@ disposition mémoire « legacy » (bibliothèques vers `0x14…` au lieu de
 émulation seccomp tue les processus enfants chargés sous
 `0x7001_0000_0000` : `wineboot` en SIGSYS), et les jeux 32 bits sous
 wine-tkg n'obtiennent plus leurs grosses réservations mémoire (GTI Club,
-450 Mo). Les services de session (Plasma, KWin, Sunshine) et wsquashfs-launcher
+450 Mo). Les services de session (Plasma, KWin, Moonshine) et wsquashfs-launcher
 ramènent déjà la pile à 8 Mo ; ce paramètre l'applique à tout le conteneur.
 Vérification : `docker exec SteamBox bash -c 'ulimit -s'` doit afficher
 `8192`.
 
-**`--ulimit nice=40` (audit 22/09, à ajouter au template)** — sans elle,
-les threads d'encodage de Sunshine tournent en priorité normale : Sunshine
-vide son set de capacités effectif après son initialisation, donc la
-capacité de fichier `cap_sys_nice` posée sur son binaire ne lui sert
-jamais (vérifié en direct : `CapEff: 0`, 18 threads en nice 0,
-`setpriority failed for nice -15/-10` en continu dans `sunshine.log`). Avec
-cette limite, n'importe quel process du conteneur peut descendre jusqu'à
-nice -20 sans privilège. Vérification après recréation :
-`grep "setpriority failed" /config/.config/sunshine/sunshine.log` ne doit
-plus rien renvoyer pour la nouvelle session.
+**`--ulimit nice=40` (audit 22/09)** — n'importe quel process du conteneur
+peut descendre jusqu'à nice -20 sans privilège. Ajoutée pour les threads
+d'encodage de Sunshine (qui vidait ses capacités après son initialisation),
+retiré le 07/12 ; gardée pour Moonshine et les jeux.
 
 Justification des règles cgroup — **toutes sont requises** :
 
@@ -140,8 +134,8 @@ Justification des règles cgroup — **toutes sont requises** :
 - `c 226:*` — `/dev/dri/*`. Redondante avec le runtime nvidia mais gardée
   explicite : c'est elle qui a silencieusement disparu du template le 31/08.
 - `c 240:*` — `/dev/hidraw*`. Sans elle, Steam Input ne reçoit **aucun
-  bouton** des manettes PlayStation (DualShock/DualSense) alors que Sunshine
-  les détecte — vécu le 31/08. Fonctionne de pair avec la règle udev
+  bouton** des manettes PlayStation (DualShock/DualSense) alors que le serveur
+  de streaming les détecte — vécu le 31/08. Fonctionne de pair avec la règle udev
   `99-steambox-hidraw-fallback.rules` de l'image (mknod explicite du nœud).
   **Majeur dynamique** : 242 jusqu'au redémarrage d'Unraid du 01/12, 240
   depuis (règle périmée → `EPERM` sur hidraw, jeux en XInput, vibration
@@ -152,33 +146,31 @@ Justification des règles cgroup — **toutes sont requises** :
   `99-steambox-snd-fallback.rules` de l'image, pour une carte branchée après
   le démarrage du conteneur.
 
-**DualSense USB/IP (22/11, ds5-usbip / sunshine-ds, puis moonshine-ds le
-02/12)** — Moonshine (`dualsense = "usbip"` dans son `config.toml`) comme le
-Sunshine de l'image (release de Gunnm92/sunshine-ds) crée une vraie DualSense USB
-(HID + carte son 4 canaux) par vhci-hcd, pour les haptiques HD. Prérequis :
+**DualSense USB/IP (22/11, ds5-usbip ; Moonshine depuis le 02/12)** —
+Moonshine (`dualsense = "usbip"` dans son `config.toml`) crée une vraie
+DualSense USB (HID + carte son 4 canaux) par vhci-hcd, pour les haptiques HD ;
+haptiques et haut-parleur passent par le flux Moonlight. Prérequis :
 - modules chargés **avant Docker**, dans `/boot/config/go` :
   `modprobe vhci-hcd` et `modprobe snd-usb-audio` ; sans vhci-hcd, la source
   du montage `-v /sys/devices/platform/vhci_hcd.0:…:rw` n'existe pas et le
   conteneur ne démarre pas ;
-- le oneshot `init-sunshine-ds-vhci` ouvre `attach`/`detach` au groupe
-  `input` (visible côté hôte jusqu'au rechargement du module) ;
-- Sunshine seulement (Moonshine ne les lit pas : haptiques et haut-parleur
-  passent par le flux Moonlight vers moonlight-qt `ds5-low-latency`) :
-  variable `LIBVIRTUALHID_DUALSENSE_HAPTICS_RTP=<IP du client>:46100`
-  (destination des haptiques) ; `LIBVIRTUALHID_DUALSENSE_RTP_CHANNELS=4`
-  (haut-parleur de la manette en plus des haptiques, récepteur en 4 canaux) ;
-  `LIBVIRTUALHID_DUALSENSE_USBIP=0` force
-  l'ancienne manette uhid.
+- le oneshot `init-vhci` ouvre `attach`/`detach` au groupe `input` (visible
+  côté hôte jusqu'au rechargement du module) ; sans vhci-hcd utilisable,
+  Moonshine retombe sur une manette uhid.
 
-## Réglages spécifiques au déploiement (`sunshine.conf`)
+Les variables `LIBVIRTUALHID_DUALSENSE_*` (haptiques par RTP) ne servaient
+qu'à Sunshine, retiré le 07/12 : à enlever du template.
 
-Ces clés vivent sur `/config` (persistant), **pas** dans le dépôt/l'image —
-elles dépendent du réseau/matériel de CE déploiement, pas du projet SteamBox
-en général. `init_sunshine.sh` ne les pose jamais automatiquement.
+## Réglages spécifiques au déploiement (config de Moonshine)
+
+Ces clés vivent sur `/config` (`~/.config/moonshine/config.toml`,
+persistant, modifiable depuis le panneau de Moonshine, port 47990), **pas**
+dans le dépôt/l'image — elles dépendent du réseau/matériel de CE
+déploiement. `init_moonshine.sh` ne les pose jamais automatiquement.
 
 | Clé | Valeur | Rôle |
 |---|---|---|
-| `packetsize` | `1346` | Limite la taille des paquets vidéo/audio pour éviter la fragmentation sur liaison VPN à faible MTU (option native Sunshine, section Network). Ajoutée le 04/09 suite à un écran noir Moonlight en se connectant via un VPN OpenVPN — calcul détaillé dans la doc officielle Sunshine (`packetsize`), ~1346 pour un tunnel OpenVPN layer-2 IPv4 classique. **À adapter/retirer si le réseau/VPN change** ; n'a aucun effet néfaste en LAN direct mais reste une valeur figée pour un cas précis, pas un défaut universel. |
+| `[stream.video]` `max_packet_size` | selon le tunnel | Plafonne la taille des paquets vidéo demandée par le client, pour éviter la fragmentation sur liaison VPN à faible MTU (0 = sans plafond). Paquet UDP = valeur + 16 octets ; ex. 1376 pour un MTU WireGuard de 1420 en IPv4. Équivalent du `packetsize = 1346` que `sunshine.conf` avait pour un tunnel OpenVPN (04/09, écran noir Moonlight par VPN). **À adapter si le réseau/VPN change** ; sans effet néfaste en LAN direct. |
 
 ## Points d'attention
 

@@ -47,23 +47,17 @@ endif
 
 # Batocera ES et freeimage (05/12) : release de Gunnm92/batocera-es (dépôt
 # à part, ex-Dockerfile.prebuilt), téléchargés au lieu d'être recompilés.
-# Dernière release résolue ici, comme pour Sunshine ci-dessous ; make push
+# Dernière release résolue ici, comme pour Moonshine ci-dessous ; make push
 # ES_TAG=batocera-es-AAAAMMJJ-HHMM pour revenir en arrière.
 ES_TAG ?= $(shell git ls-remote --tags --refs https://github.com/Gunnm92/batocera-es.git 'batocera-es-*' 2>/dev/null | sed 's|.*refs/tags/||' | sort -V | tail -1)
 ifneq ($(ES_TAG),)
 BUILD_ARGS   += --build-arg ES_TAG=$(ES_TAG)
 endif
-# Sunshine vient de la release de Gunnm92/sunshine-ds. Dernière release
-# résolue ici (23/11) et passée en argument : vide, l'étape d'installation de
-# Sunshine restait identique d'un build à l'autre et pouvait être reprise du
-# cache avec l'ancien binaire. make push SUNSHINE_DS_TAG=<tag> pour en fixer
-# une autre.
-SUNSHINE_DS_TAG ?= $(shell git ls-remote --tags --refs https://github.com/Gunnm92/sunshine-ds.git 'sunshine-ds-*' 2>/dev/null | sed 's|.*refs/tags/||' | sort -V | tail -1)
-ifneq ($(SUNSHINE_DS_TAG),)
-BUILD_ARGS   += --build-arg SUNSHINE_DS_TAG=$(SUNSHINE_DS_TAG)
-endif
-# Moonshine (serveur de streaming par défaut, 02/12) : release de
-# Gunnm92/moonshine-ds, résolue ici pour la même raison (tags v<moonshine>-ds<n>).
+# Moonshine (serveur de streaming, seul depuis le 07/12) : release de
+# Gunnm92/moonshine-ds, résolue ici et passée en argument (tags
+# v<moonshine>-ds<n>) : vide, l'étape d'installation restait identique d'un
+# build à l'autre et pouvait être reprise du cache avec l'ancien binaire.
+# make push MOONSHINE_DS_TAG=<tag> pour en fixer une autre.
 MOONSHINE_DS_TAG ?= $(shell git ls-remote --tags --refs https://github.com/Gunnm92/moonshine-ds.git 'v*-ds*' 2>/dev/null | sed 's|.*refs/tags/||' | sort -V | tail -1)
 ifneq ($(MOONSHINE_DS_TAG),)
 BUILD_ARGS   += --build-arg MOONSHINE_DS_TAG=$(MOONSHINE_DS_TAG)
@@ -154,5 +148,4 @@ help:
 	@echo "  GITHUB_TOKEN   (non defini si vide)"
 	@echo "  ES_TAG         $(if $(ES_TAG),$(ES_TAG),(derniere release batocera-es))"
 	@echo "  WINE32_TAG     $(if $(WINE32_TAG),$(WINE32_TAG),(derniere release staging-tkg))"
-	@echo "  SUNSHINE_DS_TAG             $(if $(SUNSHINE_DS_TAG),$(SUNSHINE_DS_TAG),(derniere release sunshine-ds))"
 	@echo "  MOONSHINE_DS_TAG            $(if $(MOONSHINE_DS_TAG),$(MOONSHINE_DS_TAG),(derniere release moonshine-ds))"
