@@ -128,10 +128,12 @@ lint:
 	$(DOCKER) run --rm -i hadolint/hadolint hadolint --no-color --failure-threshold warning \
 		--ignore DL3059 --ignore DL4006 --ignore DL3003 --ignore DL3010 --ignore DL3013 \
 		- < Dockerfile.cachyos
+	@dups=$$(grep -o '^SYSTEMS\["[^"]*"\]' root-cachyos/scripts/game-systems.sh | sort | uniq -d); \
+	if [ -n "$$dups" ]; then echo "game-systems.sh : systèmes définis deux fois :" $$dups >&2; exit 1; fi
 
 help:
 	@echo "Targets:"
-	@echo "  lint     shellcheck + hadolint (via Docker)"
+	@echo "  lint     shellcheck + hadolint (via Docker), doublons de game-systems.sh"
 	@echo "  build    Build l'image localement (--load)"
 	@echo "  push     Build + push vers $(PUSH_REGISTRY)$(if $(filter-out $(REGISTRY),$(PUSH_REGISTRY)), (tiree ensuite via $(REGISTRY)))"
 	@echo "  run      docker compose up -d"

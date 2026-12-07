@@ -30,6 +30,8 @@ WSQUASHFS="/home/arcade/.local/bin/wsquashfs-launcher"
 
 # ── Mapping systèmes ──────────────────────────────────────────────────────────
 # Format : "Nom affiché|extensions (sans point)|commande de lancement"
+# Une clé par système : une seconde définition écraserait la première sans
+# rien dire (11 doublons retirés le 07/12) ; `make lint` le refuse.
 declare -A SYSTEMS
 
 # ── Windows / Arcade PC (wsquashfs-launcher) ──────────────────────────────────
@@ -55,10 +57,7 @@ SYSTEMS["arcadepc"]="Arcade PC|wsquashfs,squashfs,windowsloader,zip|${SCRIPTS}/g
 SYSTEMS["rawthrills"]="Raw Thrills|wsquashfs,squashfs|${SCRIPTS}/game-launch-arcade.sh \"{file.path}\""
 SYSTEMS["cave3rd"]="Cave 3rd|wsquashfs|${WSQUASHFS} \"{file.path}\""
 SYSTEMS["konamipc"]="Konami PC|wsquashfs,squashfs,windowsloader|${SCRIPTS}/game-launch-arcade.sh \"{file.path}\""
-SYSTEMS["konamilcd"]="Konami LCD|wsquashfs|${WSQUASHFS} \"{file.path}\""
-SYSTEMS["namco2x6"]="Namco System 2x6|wsquashfs|${WSQUASHFS} \"{file.path}\""
 SYSTEMS["namcoes3"]="Namco ES3|wsquashfs,squashfs|${SCRIPTS}/game-launch-arcade.sh \"{file.path}\""
-SYSTEMS["triforce"]="Namco Triforce|wsquashfs,zip|${WSQUASHFS} \"{file.path}\""
 SYSTEMS["ikemen"]="Ikemen|wsquashfs|${WSQUASHFS} \"{file.path}\""
 SYSTEMS["unis"]="Unis|wsquashfs,squashfs,windowsloader|${SCRIPTS}/game-launch-arcade.sh \"{file.path}\""
 SYSTEMS["exl100"]="EXL100|wsquashfs|${WSQUASHFS} \"{file.path}\""
@@ -75,7 +74,6 @@ SYSTEMS["rgs"]="Batocera config|steambox|${SCRIPTS}/rgs-update-es.sh \"{file.pat
 # Lindbergh (14/11) : un fichier <jeu>.game par jeu (convention Batocera),
 # lancé depuis son dossier par game-launch-lindbergh.sh.
 SYSTEMS["lindbergh"]="Sega Lindbergh|game|${SCRIPTS}/game-launch-lindbergh.sh \"{file.path}\""
-SYSTEMS["model3"]="Sega Model 3|zip|/usr/local/bin/supermodel -res=1920,1080 -fullscreen \"{file.path}\""
 SYSTEMS["model2"]="Sega Model 2|zip|${RA} ${CORES}/mame_libretro.so \"{file.path}\""
 SYSTEMS["model1"]="Sega Model 1|zip|${RA} ${CORES}/mame_libretro.so \"{file.path}\""
 
@@ -93,7 +91,6 @@ SYSTEMS["model1"]="Sega Model 1|zip|${RA} ${CORES}/mame_libretro.so \"{file.path
 # lynx, ps2, 3do) plutot que de laisser une reference morte.
 SYSTEMS["arcade"]="Arcade|zip,7z|${RA} ${CORES}/mame_libretro.so \"{file.path}\""
 SYSTEMS["mame"]="MAME|zip,7z|${RA} ${CORES}/mame_libretro.so \"{file.path}\""
-SYSTEMS["fbneo"]="FBNeo|zip,7z|${RA} ${CORES}/fbneo_libretro.so \"{file.path}\""
 SYSTEMS["fba"]="FBA|zip,7z|${RA} ${CORES}/fbneo_libretro.so \"{file.path}\""
 # FBNeo est un core unifie moderne qui couvre CPS-1/2/3 et Neo Geo - remplace
 # les anciens cores fbalpha2012_* separes, plus maintenus/disponibles.
@@ -102,8 +99,6 @@ SYSTEMS["cps2"]="CPS-2|zip,7z|${RA} ${CORES}/fbneo_libretro.so \"{file.path}\""
 SYSTEMS["cps3"]="CPS-3|zip,7z|${RA} ${CORES}/fbneo_libretro.so \"{file.path}\""
 SYSTEMS["neogeo"]="Neo Geo|zip,7z|${RA} ${CORES}/fbneo_libretro.so \"{file.path}\""
 SYSTEMS["atomiswave"]="Atomiswave|zip,7z|${RA} ${CORES}/flycast_libretro.so \"{file.path}\""
-SYSTEMS["naomi"]="Sega NAOMI|zip,7z,chd|${RA} ${CORES}/flycast_libretro.so \"{file.path}\""
-SYSTEMS["naomi2"]="Sega NAOMI 2|zip,7z,chd|${RA} ${CORES}/flycast_libretro.so \"{file.path}\""
 SYSTEMS["naomigd"]="Sega NAOMI GD-ROM|zip,7z,chd|${RA} ${CORES}/flycast_libretro.so \"{file.path}\""
 SYSTEMS["stv"]="Sega ST-V|zip,7z|${RA} ${CORES}/mame_libretro.so \"{file.path}\""
 SYSTEMS["hikaru"]="Sega Hikaru|zip,7z|${RA} ${CORES}/mame_libretro.so \"{file.path}\""
@@ -120,8 +115,6 @@ SYSTEMS["mastersystem"]="Master System|sms,bin,zip,7z|${RA} ${CORES}/genesis_plu
 SYSTEMS["mark3"]="Sega Mark III|sms,bin,zip,7z|${RA} ${CORES}/genesis_plus_gx_libretro.so \"{file.path}\""
 SYSTEMS["sg-1000"]="SG-1000|sg,bin,zip,7z|${RA} ${CORES}/genesis_plus_gx_libretro.so \"{file.path}\""
 SYSTEMS["sg1000"]="SG-1000|sg,bin,zip,7z|${RA} ${CORES}/genesis_plus_gx_libretro.so \"{file.path}\""
-SYSTEMS["gamegear"]="Game Gear|gg,bin,zip,7z|${RA} ${CORES}/genesis_plus_gx_libretro.so \"{file.path}\""
-SYSTEMS["saturn"]="Saturn|iso,chd,cue,bin,mdf|${RA} ${CORES}/yabause_libretro.so \"{file.path}\""
 SYSTEMS["saturnjp"]="Saturn JP|iso,chd,cue,bin,mdf|${RA} ${CORES}/yabause_libretro.so \"{file.path}\""
 SYSTEMS["dreamcast"]="Dreamcast|chd,cdi,gdi,iso|${RA} ${CORES}/flycast_libretro.so \"{file.path}\""
 
@@ -131,7 +124,6 @@ SYSTEMS["sfc"]="Super Famicom|sfc,smc,fig,zip,7z|${RA} ${CORES}/snes9x_libretro.
 SYSTEMS["supergrafx"]="SuperGrafx|pce,sgx,bin,zip,7z|${RA} ${CORES}/mednafen_supergrafx_libretro.so \"{file.path}\""
 SYSTEMS["gamecube"]="GameCube|iso,rvz,chd,gcm|${RA} ${CORES}/dolphin_libretro.so \"{file.path}\""
 SYSTEMS["gc"]="GameCube|iso,rvz,chd,gcm|${RA} ${CORES}/dolphin_libretro.so \"{file.path}\""
-SYSTEMS["wii"]="Wii|iso,wbfs,rvz,chd|${RA} ${CORES}/dolphin_libretro.so \"{file.path}\""
 # 3DS retire (22/09) : pas de core libretro 3DS disponible, et Azahar (le
 # standalone vers lequel ces entrees pointaient) a ete retire de l image le
 # 18/09 - les jeux 3DS apparaissaient dans le frontend avec une commande de
@@ -142,9 +134,6 @@ SYSTEMS["pcengine"]="PC Engine|pce,bin,ccd,img,zip,7z|${RA} ${CORES}/mednafen_pc
 SYSTEMS["tg16"]="TurboGrafx-16|pce,bin,ccd,img,zip,7z|${RA} ${CORES}/mednafen_pce_libretro.so \"{file.path}\""
 SYSTEMS["pcenginecd"]="PC Engine CD|iso,chd,cue,bin|${RA} ${CORES}/mednafen_pce_libretro.so \"{file.path}\""
 SYSTEMS["tg-cd"]="TurboGrafx CD|iso,chd,cue,bin|${RA} ${CORES}/mednafen_pce_libretro.so \"{file.path}\""
-
-# ── ScummVM (RetroArch) ───────────────────────────────────────────────────────
-SYSTEMS["scummvm"]="ScummVM|scummvm,zip|${RA} ${CORES}/scummvm_libretro.so \"{file.path}\""
 
 # ── Nomenclature Batocera (22/09) ─────────────────────────────────────────────
 # Les dossiers de la ludothèque suivent les noms courts Batocera (dc, ngc, sms,
