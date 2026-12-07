@@ -15,26 +15,52 @@ import sys
 X11_DIR = "/tmp/.X11-unix"
 
 
-def try_display(n):
-    lock = f"/tmp/.X{n}-lock"
-    try:
-        fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o444)
-    except FileExistsError:
+def display_alive(n):
+    """Vrai si un serveur X répond sur l'affichage :n.
+
+    Le PID du verrou ne veut rien dire (07/12) : dans le bac à sable de
+    Moonshine (espace de noms PID à part, /tmp partagé avec le conteneur),
+    KWin a le PID 2, qui paraît ensuite vivant à tout le monde, tandis que le
+    Xwayland de Moonshine (PID du conteneur) y paraît mort. Seul le socket
+    fait foi : le chemin, ou le socket abstrait, commun au conteneur et au bac
+    à sable (même espace de noms réseau) alors que /tmp/.X11-unix y est privé.
+    """
+    for addr in (f"{X11_DIR}/X{n}", f"\0{X11_DIR}/X{n}"):
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
-            pid = int(open(lock).read().strip())
-            os.kill(pid, 0)
-            return None
-        except (ValueError, ProcessLookupError, OSError):
-            # Verrou périmé ; s'il appartient à un autre compte (/tmp est
-            # sticky), on ne peut pas l'effacer : affichage suivant.
+            s.connect(addr)
+            return True
+        except OSError:
+            pass
+        finally:
+            s.close()
+    return False
+
+
+def try_display(n):
+    if display_alive(n):
+        return None
+    lock = f"/tmp/.X{n}-lock"
+    fd = None
+    for _ in range(2):
+        try:
+            fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o444)
+            break
+        except FileExistsError:
+            # Verrou périmé (aucun serveur ne répond) : effacé. Moonshine
+            # monte en lecture seule les verrous existants dans son bac à
+            # sable, et un verrou d'un autre compte (/tmp est sticky) ne
+            # s'efface pas : l'affichage est alors pris sans verrou neuf,
+            # l'ancien le réserve déjà (sans quoi chaque Bureau Plasma de
+            # Moonshine laissait deux verrous de plus).
             try:
                 os.unlink(lock)
             except OSError:
-                return None
-            return try_display(n)
-    # L'exec garde le PID : le verrou désigne bien KWin.
-    os.write(fd, f"{os.getpid():>10}\n".encode())
-    os.close(fd)
+                break
+    if fd is not None:
+        # L'exec garde le PID : le verrou désigne bien KWin.
+        os.write(fd, f"{os.getpid():>10}\n".encode())
+        os.close(fd)
     path = f"{X11_DIR}/X{n}"
     socks = []
     try:
@@ -49,7 +75,8 @@ def try_display(n):
     except OSError:
         for s in socks:
             s.close()
-        os.unlink(lock)
+        if fd is not None:
+            os.unlink(lock)
         return None
     return socks
 
