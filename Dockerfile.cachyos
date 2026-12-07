@@ -1075,10 +1075,11 @@ RUN ADDONS=$(curl -fsSL --retry 3 "https://raw.githubusercontent.com/wine-mirror
 # ── 1a13. Google Chrome — pas de paquet Arch officiel (AUR-only, nécessite un
 # helper AUR + base-devel), extrait manuellement du .deb officiel Google
 # (même approche que SRM/Lindbergh ci-dessus : curl + extraction, pas
-# d'installeur). --ozone-platform=x11 explicite (audit C4, 31/08). Le
-# DISPLAY=:0 en dur qui l'accompagnait est retiré (22/09, même motif que
-# Pegasus/Steam (Bureau)) : DISPLAY est ambiant dans les deux bureaux, et :0
-# en dur ouvrait Chrome sur le VNC depuis l'app "Desktop" de Moonlight.
+# d'installeur). Pas de --ozone-platform (07/12) : Chrome (≥ 140) choisit
+# Wayland quand WAYLAND_DISPLAY existe, X11 sinon. Le --ozone-platform=x11
+# imposé le 31/08 (audit C4, bureau X11 de l'époque) le gardait en Xwayland
+# sur Plasma. Le DISPLAY=:0 en dur qui l'accompagnait est retiré (22/09) :
+# DISPLAY est ambiant dans les deux bureaux.
 # chmod 4755 sur chrome-sandbox reproduit ce que fait le postinst du .deb
 # (on ne l'exécute pas, on ne prend que data.tar).
 RUN curl -fsSL -o /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" && \
@@ -1089,7 +1090,7 @@ RUN curl -fsSL -o /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chr
     cp -a /tmp/chrome-extract/opt/google/chrome/. /opt/google/chrome/ && \
     ln -sf /opt/google/chrome/google-chrome /usr/local/bin/google-chrome && \
     chmod 4755 /opt/google/chrome/chrome-sandbox && \
-    printf '[Desktop Entry]\nType=Application\nName=Google Chrome\nExec=/opt/google/chrome/google-chrome --ozone-platform=x11 %%U\nIcon=/opt/google/chrome/product_logo_256.png\nTerminal=false\nCategories=Network;WebBrowser;\n' \
+    printf '[Desktop Entry]\nType=Application\nName=Google Chrome\nExec=/opt/google/chrome/google-chrome %%U\nIcon=/opt/google/chrome/product_logo_256.png\nTerminal=false\nCategories=Network;WebBrowser;\n' \
       > /usr/share/applications/google-chrome.desktop && \
     rm -rf /tmp/chrome.deb /tmp/control.tar.* /tmp/data.tar.* /tmp/debian-binary /tmp/chrome-extract
 
