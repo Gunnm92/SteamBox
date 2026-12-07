@@ -24,9 +24,10 @@ if [ ! -f "${CONF}" ]; then
     #   steam_integration : Moonshine monte son steamos-session-select dans le
     #   bac à sable (« Basculer vers le bureau » ferme Steam).
     # - Bureau Plasma : KWin imbriqué + plasmashell (moonshine-desktop.sh).
-    # - Steam Big Picture : Wine sans pilote Wayland, comme
-    #   steam-bigpicture-launch.sh (Steam, client X11, ne voit pas les jeux
-    #   Wine ouverts en Wayland natif).
+    # - Steam Big Picture : jeux Proton en Wayland natif
+    #   (PROTON_ENABLE_WAYLAND=1, 07/12) : ferriscope donne à leur fenêtre
+    #   l'app id Steam, et la couche WSI de moonshine-ds ds5.6 garde leurs
+    #   couleurs et le HDR. Avant : Wine forcé en X11 (winewayland.drv=d).
     # - Mode SteamOS : moonshine-gamescope (résolution et fréquence du
     #   client), -e pour l'intégration Steam de gamescope.
     # - EmulationStation : lancé tel quel (le bac à sable voit / et le home).
@@ -57,7 +58,7 @@ title = "Steam Big Picture"
 command = ["/usr/local/bin/steam", "-gamepadui"]
 boxart = "/usr/share/steambox/sunshine/steam-bigpicture.png"
 steam_integration = true
-env = { WINEDLLOVERRIDES = "winewayland.drv=d" }
+env = { PROTON_ENABLE_WAYLAND = "1" }
 
 [[application]]
 title = "Mode SteamOS (Gamescope)"
@@ -74,9 +75,20 @@ boxart = "/usr/share/steambox/sunshine/emulationstation.png"
 type = "steam"
 library = "\$HOME/.local/share/Steam"
 command = ["/usr/local/bin/steam", "-gamepadui", "steam://rungameid/{game_id}"]
-env = { WINEDLLOVERRIDES = "winewayland.drv=d" }
+env = { PROTON_ENABLE_WAYLAND = "1" }
 EOF
     echo "[init_moonshine] config par défaut écrite : ${CONF}"
+fi
+
+# Migration (07/12) : une config d'avant forçait Wine en X11 pour Steam Big
+# Picture et les jeux Steam. Seule la ligne d'origine est remplacée : un env
+# modifié depuis le panneau reste tel quel. Copie gardée à côté.
+OLD_ENV='env = { WINEDLLOVERRIDES = "winewayland.drv=d" }'
+NEW_ENV='env = { PROTON_ENABLE_WAYLAND = "1" }'
+if grep -qxF "${OLD_ENV}" "${CONF}"; then
+    cp -p "${CONF}" "${CONF}.avant-wayland"
+    sed -i "s|^${OLD_ENV}\$|${NEW_ENV}|" "${CONF}"
+    echo "[init_moonshine] Wine en Wayland natif pour Steam (copie : ${CONF}.avant-wayland)"
 fi
 
 chown -R arcade:"$(id -g arcade)" "${CONF_DIR}"

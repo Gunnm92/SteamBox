@@ -2,7 +2,7 @@
 
 ## TASK-001: Steam Big Picture sans gamescope
 **Priority:** P2 | **Tags:** steam, wayland
-**Updated:** 2026-12-06 23:37
+**Updated:** 2026-12-07 18:24
 
 Steam ne reconnaît pas la fenêtre des jeux lancés par un raccourci (Heroic,
 wsquashfs) : sons d'interface, et Steam Input garde la manette.
@@ -21,8 +21,12 @@ Wine (perte de l'affichage Wayland natif dans cette session).
 Test du 07/12 sous Moonshine (appli « Steam Big Picture », compositeur ferriscope v0.4.0) :
 - Steam ne gère toujours pas Wayland : seule son interface CEF peut passer en Wayland (`--ozone-platform=wayland`). Le suivi des fenêtres de jeu reste X11.
 - Les jeux wsquashfs passent par Proton (umu), qui reste en X11 sans `PROTON_ENABLE_WAYLAND=1` : Steam les reconnaît (FC 27 : WaitingGameWindow → Completed). Le problème ne touche que les Wine 11 sans Proton (tkg).
-- Forcé en Wayland (`PROTON_ENABLE_WAYLAND=1`), FC 27 est tué au bout de 15 s : `Protocol error on wp_color_manager_v1 with code 1` (probablement `surface_exists`), puis `Failed to read events from the compositor`. Bloqué par moonshine-ds TASK-010.
-- Config Moonshine restaurée (`config.toml.avant-task001`). Le contournement `winewayland.drv=d` reste en place.
+- Forcé en Wayland, FC 27 était tué au bout de 15 s (`wp_color_manager_v1`) : corrigé par ferriscope 0.5.1 (moonshine-ds ds5.5, TASK-010).
+
+Suite du 07/12 (moonshine-ds ds5.6) :
+- En Wayland natif, couleurs criardes et pas de HDR : la couche WSI de ferriscope écrasait le pass-through de Wine (moonshine-ds TASK-012, PR hgaiser/ferriscope#7). Corrigé dans la ds5.6 : FC 27 en Wayland natif, couleurs normales, HDR, Steam garde la partie (Completed, manette activée pour le jeu).
+- **Wayland par défaut** : `init_moonshine.sh` met `PROTON_ENABLE_WAYLAND=1` à la place de `winewayland.drv=d` (Steam Big Picture et jeux Steam), avec migration d'une config existante (copie `config.toml.avant-wayland`). Appliqué en prod le 07/12 ; pris en compte à la prochaine relance de Moonshine.
+- Reste : vérifier un jeu Wine 11 sans Proton (tkg), désormais en Wayland lui aussi (plus de `winewayland.drv=d`).
 
 ---
 ## TASK-005: Un plugin Decky ferme la page des propriétés des jeux dans Steam
