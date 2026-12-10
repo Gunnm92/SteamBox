@@ -19,7 +19,8 @@ services:
       # Dossier SÉPARÉ de l'appdata ArcadeBox historique — structure
       # incompatible. Ne jamais pointer vers /mnt/user/appdata/arcadebox.
       - /mnt/user/appdata/steambox:/config
-      - /mnt/user/Game:/config/games       # Steam, Epic, wsquashfs, Batocera/
+      - /mnt/user/Game/Batocera:/userdata  # ludothèque : roms/ bios/ saves/
+      - /mnt/user/Game/Steam:/Steam        # bibliothèque Steam
       - /mnt/user/Download:/config/Downloads
       # DualSense USB/IP (ds5-usbip, 22/11) : Moonshine branche sa manette par
       # vhci-hcd (droits ouverts par le oneshot init-vhci). Exige vhci-hcd chargé AVANT le démarrage du conteneur

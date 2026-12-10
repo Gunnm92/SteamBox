@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-010 — 2026-12-10
+**What:** Ludothèque sur /userdata et Steam sur /Steam ; /config/games supprimé, lien Games gardé (cause des échecs FitGirl).
+**Decisions:** raccourcis Steam convertis sur place, identifiants inchangés ; Heroic non converti (plus utilisé).
+**Outcome:** Razor réussit par Games. Reste : ouvrir Steam et RetroArch pour confirmer, migrer les sauvegardes Heroic.
+
+---
+
 ## TASK-002 — 2026-12-07
 **What:** Validations d'après make push terminées : nom affiché de Plasma gardé à la recréation du conteneur (TASK-006).
 

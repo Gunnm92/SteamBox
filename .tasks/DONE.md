@@ -1,5 +1,17 @@
 # Done
 
+## TASK-010: Ludothèque sur /userdata, Steam sur /Steam, fin de /config/games
+**Priority:** P2
+**Updated:** 2026-12-10 19:02
+
+Tous les outils dépendaient de /config/games, et ce dossier à côté du lien /config/Games faisait échouer les installeurs FitGirl (Razor met son chemin en minuscules).
+
+### Plan
+- Montages : Game/Batocera → /userdata (GAMES_DIR), Game/Steam → /Steam.
+- 3 444 chemins convertis dans 42 fichiers (sauvegarde : /config/.sauvegarde-userdata-20261210) ; lien Games gardé vers /userdata/roms/win ; /config/games supprimé.
+- Vérifié : Razor réussit par Games ; identifiants des 318 raccourcis Steam inchangés. Heroic non converti, sauvegardes à migrer depuis Game/Prefix.
+
+---
 ## TASK-002: À valider après le prochain make push
 **Priority:** P1 | **Tags:** validation
 **Updated:** 2026-12-07 22:07

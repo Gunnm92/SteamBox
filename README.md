@@ -189,7 +189,7 @@ l'image : copier le dossier `system/rgs/emulators/windows-arcade-loader` du
 pack RGS dans `/config/.local/share/windows-arcade-loader`, son GE-Proton
 (`system/wine/custom/GE-Proton…`) dans son sous-dossier `runners/`, et
 adapter `launcher.yaml` (`runners_dir: runners`,
-`squashfs_saves: /home/arcade/games/Batocera/saves`).
+`squashfs_saves: /userdata/saves`).
 Ensuite, `docker exec -it -u arcade SteamBox rgs-update` (`rgs-update.sh`,
 équivalent de `rgs_upgrade` / `rgs_theme_upgrade` de RGS) le met à jour :
 il lit en flux l'archive `update/v43/update.tar.gz` de RGS (seulement si elle

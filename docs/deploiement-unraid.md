@@ -45,7 +45,7 @@ propre certificat (`nas.local`) ; Nginx Proxy Manager écoute en 18443.
 | `TZ` | `Europe/Paris` | |
 | `NVIDIA_VISIBLE_DEVICES` | `GPU-993ff90a-304b-da13-1287-c533c1073ab4` | UUID de la RTX 3090 dédiée |
 | `NVIDIA_DRIVER_CAPABILITIES` | `all` | NVENC + graphique + compute |
-| `GAMES_DIR` | `/home/arcade/games/Batocera` | Ludothèque Batocera (roms/, bios/, saves/ s'en déduisent) — variable seule, aucun montage en plus |
+| `GAMES_DIR` | `/userdata` | Ludothèque Batocera (roms/, bios/, saves/ s'en déduisent) |
 | `KEYBOARD_LAYOUT` | `fr` | Clavier Moonlight (`[compositor.keyboard]` de Moonshine, posé une fois) ; le bureau navigateur n'en impose aucune |
 | `KEYBOARD_VARIANT` | `mac` | AZERTY Mac |
 | `LANG` | `fr_FR.UTF-8` | Langue du bureau et d'ES |
@@ -63,9 +63,16 @@ l'image générique démarre en QWERTY, en anglais, et cherche les ROMs sous
 | Hôte | Conteneur | Rôle |
 |---|---|---|
 | `/mnt/user/appdata/steambox/` | `/config` | Home persistant d'`arcade` (configs, Steam, Moonshine). **Jamais** `/mnt/user/appdata/arcadebox` (structure incompatible) |
-| `/mnt/user/Game` | `/config/games` | Bibliothèque de jeux complète, dont `Batocera/` (ROMs, BIOS, saves — accessible aussi via `/home/arcade/games/Batocera`, `/home/arcade` étant un symlink vers `/config`) — **ne jamais `chown -R`** (centaines de milliers de fichiers, voir init_system.sh) |
+| `/mnt/user/Game/Batocera` | `/userdata` | Ludothèque (ROMs, BIOS, saves), même chemin que sous Batocera — **ne jamais `chown -R`** (centaines de milliers de fichiers, voir init_system.sh) |
+| `/mnt/user/Game/Steam` | `/Steam` | Bibliothèque Steam |
 | `/mnt/user/Download/` | `/config/Downloads` | |
 | `/dev/input/` | `/dev/input/` | Bind du **répertoire** entier : les périphériques créés par Moonshine à chaque connexion apparaissent dynamiquement |
+
+`/config/Games` est un simple lien vers `/userdata/roms/win` (raccourci du bureau).
+Ne jamais créer à côté un dossier du même nom à la casse près (`/config/games`) :
+Razor, un décompresseur des installeurs FitGirl, met son chemin en minuscules et
+cherche alors ses fichiers dans l'autre dossier (« archive data corrupted » en fin
+d'installation, constaté le 10/12 avec trois versions de Wine).
 
 ## Devices
 

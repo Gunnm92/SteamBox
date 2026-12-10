@@ -2,9 +2,9 @@
 # root-cachyos/scripts/steambox-env.sh). À reporter aussi dans le template
 # Unraid (voir docs/deploiement-unraid.md).
 
-# Ludothèque au format Batocera, dans un sous-dossier du partage Game
-# (roms/, bios/, saves/ s'en déduisent).
-GAMES_DIR=/home/arcade/games/Batocera
+# Ludothèque au format Batocera (roms/, bios/, saves/ s'en déduisent), montée
+# sur /userdata comme sous Batocera.
+GAMES_DIR=/userdata
 
 # AZERTY Mac du clavier Moonlight ([compositor.keyboard] de Moonshine, posé
 # une fois par init_moonshine.sh ; le bureau navigateur n'en a pas besoin).
