@@ -75,6 +75,23 @@ l'image générique démarre en QWERTY, en anglais, et cherche les ROMs sous
 | `/dev/uinput` | Clavier/souris virtuels de Moonshine |
 | `/dev/uhid` | Manettes virtuelles de Moonshine en repli, sans vhci-hcd (rumble, tactile/gyro) |
 
+### NTSYNC (facultatif)
+
+Wine et Proton récents synchronisent plus vite par `/dev/ntsync`, créé par un module
+du noyau de l'hôte. Dans un terminal Unraid :
+
+```
+modprobe ntsync && ls -l /dev/ntsync
+```
+
+- `Module ntsync not found` : ce noyau Unraid ne le fournit pas, s'arrêter là.
+- Le fichier existe : ajouter `modprobe ntsync` à `/boot/config/go` (chargé avant
+  Docker à chaque démarrage), **puis** le device `/dev/ntsync` au conteneur. Dans
+  l'ordre inverse, Docker refuse de démarrer SteamBox tant que le fichier manque.
+
+Rien à régler dans les jeux : wine-tkg et les Proton installés s'en servent dès qu'il
+est là (`PROTON_NO_NTSYNC=1` dans `ENV=` pour un jeu sous GE-Proton qui ne le supporte pas).
+
 `/dev/dri` n'est **pas** listé : injecté par le runtime nvidia via
 `NVIDIA_VISIBLE_DEVICES`.
 
