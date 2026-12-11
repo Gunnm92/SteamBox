@@ -14,9 +14,9 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ```
 
 ## TASK-005 — 2026-12-11
-**What:** Page des propriétés Steam qui se ferme avec CSS Loader : close sans correctif, bug non reproductible.
-**Decisions:** Mako conservé (pas en double, c'est son nom affiché).
-**Outcome:** Cause non prouvée ; hypothèse d'une mauvaise installation des thèmes. Si le bug revient, laisser Steam ouvert et inspecter par CEF (port 8080).
+**What:** Propriétés des jeux Steam inaccessibles à la manette : Steam ouvrait la DualSense deux fois, chaque appui comptait double.
+**Decisions:** Le lanceur steam attend la manette (3 s au plus) ; launch_timeout_secs = 0 dans Moonshine pour ramener l'attente à 1,4 s.
+**Outcome:** 3 démarrages sur 3 avec une seule manette. Decky, CSS Loader et Ferriscope hors de cause ; Mako conservé (pas en double).
 
 ---
 

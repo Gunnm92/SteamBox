@@ -1,0 +1,37 @@
+#!/bin/sh
+# Lanceur de Steam de l'image (options et variables : voir Dockerfile.cachyos).
+#
+# Big Picture attend d'abord la DualSense de la session (11/12, TASK-005).
+# Moonshine ne la crée qu'à la connexion de Moonlight, après le lancement de
+# Steam. Branchée pendant le démarrage de Steam, elle était ouverte deux fois,
+# par evdev puis par hidraw : chaque appui comptait double, et le menu d'un
+# jeu se refermait aussitôt. Présente dès le départ, elle n'est ouverte que
+# par hidraw. Attente mesurée : 1,4 s (launch_timeout_secs = 0 dans la config
+# de Moonshine, sinon 3,1 s) ; 3 s au plus, pour un client sans DualSense.
+
+dualsense_prete() {
+    for sysfs in /sys/class/hidraw/hidraw*; do
+        node="/dev/${sysfs##*/}"
+        if grep -qi '^HID_ID=[0-9A-F]*:0000054C:' "${sysfs}/device/uevent" 2>/dev/null \
+            && [ -r "${node}" ] && [ -w "${node}" ]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+case " $* " in
+    *" -gamepadui "*)
+        essais=0
+        until dualsense_prete; do
+            if [ "${essais}" -ge 30 ]; then
+                echo "steam: pas de DualSense après 3 s, lancement sans attendre" >&2
+                break
+            fi
+            sleep 0.1
+            essais=$((essais + 1))
+        done
+        ;;
+esac
+
+exec env SDL_JOYSTICK_HIDAPI_PS5_RUMBLE=1 /usr/bin/steam -pipewire -pipewire-dmabuf -steamos3 -steampal -steamdeck "$@"

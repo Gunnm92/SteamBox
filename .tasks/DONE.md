@@ -1,28 +1,24 @@
 # Done
 
-## TASK-005: Un plugin Decky ferme la page des propriétés des jeux dans Steam
-**Priority:** P2 | **Tags:** decky, steam, bug
-**Updated:** 2026-12-11 02:43
+## TASK-005: Manette vue deux fois par Steam sous Moonshine : chaque appui est doublé (propriétés des jeux inaccessibles)
+**Priority:** P2 | **Tags:** moonshine, steam, manette, bug
+**Updated:** 2026-12-11 17:58
 
-Constaté le 06/12 dans une session Moonshine : la roue des propriétés d'un jeu (Big Picture ou overlay) affiche la page un instant, puis elle disparaît. Pareil sous gamescope. Avec Decky coupé (`/command/s6-svc -d /run/service/svc-decky-loader`, puis Steam relancé), la page reste ouverte. C'est donc Decky.
-
-Decky Loader 3.3.1 est la dernière version stable (la 4.0.0 n'existe qu'en préversion) : le coupable est probablement un plugin. Leurs journaux (`~arcade/.local/var/opt/decky-loader/logs/`) ne montrent aucune erreur à ce moment-là.
-
-**Plugins installés** (`~arcade/.local/var/opt/decky-loader/plugins`) :
-- SDH-CssLoader 2.1.3 (thèmes CSS) — suspect n° 1
-- decky-steamgriddb 1.8.1 (ajoute des entrées aux pages de jeux) — suspect n° 2
-- Decky-Framegen 0.11.15, LetMeReShade 1.8
-- Mako 5.0.0, en double (`pluginOrder` le nomme « MAKO - Frame Generation »)
-
-**Méthode :** désactiver les plugins par moitiés. Chaque essai demande de relancer Steam (nouvelle session Moonlight).
+Dans une session Moonshine, impossible d'ouvrir les propriétés d'un jeu à la manette : le menu de la roue (Big Picture) se referme aussitôt. Constaté le 06/12, attribué à tort à Decky puis à CSS Loader ; reproduit et expliqué le 11/12 : Steam ouvrait la même DualSense deux fois.
 
 ### Plan
 
-Close le 11/12 sans correctif : bug non reproductible, cause non prouvée.
-- Non reproduit par l'utilisateur après réinstallation de profils CSS Loader (73 thèmes actifs), ni en test automatisé avec les thèmes de Consolify sous gamescope et Ferriscope 0.5.1.
-- Hypothèse retenue : mauvaise installation de CSS Loader ou des thèmes (plugin réinstallé le 09/12, profils le 11/12). Autre changement depuis le bug : Ferriscope 0.3/0.4 → 0.5.1 le 07/12.
-- Mako n'était pas en double (« MAKO - Frame Generation » est son nom affiché), conservé.
-- Si le bug revient : laisser Steam ouvert et relever par CEF (127.0.0.1:8080) la route, le DOM et l'opacité ; noter le mode (Big Picture ou SteamOS), le HDR et le profil actif.
+**Cause :** Steam ouvrait la DualSense par evdev puis par hidraw, donc chaque appui comptait double (37 sur 41 enregistrés). Le 1er ✕ ouvrait le menu, le 2e validait la 1re ligne et le refermait. La manette, créée par Moonshine à la connexion du client, arrivait pendant le démarrage de Steam.
+
+**Correctif :**
+- `root-cachyos/usr/local/bin/steam` (remplace le printf du Dockerfile) : avec `-gamepadui`, attend un hidraw Sony utilisable, 3 s au plus.
+- `init_moonshine.sh` : `launch_timeout_secs = 0` pour les 3 entrées Steam ; Moonshine gardait le client 2 s avant de créer la manette. Les configs existantes sont à modifier à la main (fait sur SteamBox).
+
+**Vérifié :** 3 démarrages sur 3 avec une seule ouverture (controller.txt, hidraw seul) ; attente de 3,1 s, puis 1,4 s avec le délai à 0. Version finale confirmée à la manette par l'utilisateur. `make lint` OK.
+
+**Essai sans effet :** SDL_JOYSTICK_HIDAPI_PS5=1.
+
+**Non expliqué :** l'utilisateur ne voyait pas le bug sans les thèmes CSS.
 
 ---
 ## TASK-010: Ludothèque sur /userdata, Steam sur /Steam, fin de /config/games

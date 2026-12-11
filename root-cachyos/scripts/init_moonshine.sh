@@ -40,6 +40,9 @@ if [ ! -f "${CONF}" ]; then
     # Son des applis (04/12) : moonshine-ds ds5.3 leur donne un dossier
     #   runtime privé même sans gestionnaire systemd ; le contournement
     #   PIPEWIRE_REMOTE + SDL_AUDIO_DRIVER (02/12) n'est plus nécessaire.
+    # launch_timeout_secs = 0 (11/12) : Moonshine attendait 2 s après chaque
+    #   lancement avant de laisser le client se connecter, donc avant de créer
+    #   la manette, que /usr/local/bin/steam attend (TASK-005).
     # application_scanner : jeux Steam installés listés dans Moonlight.
     cat > "${CONF}" <<EOF
 name = "$(hostname 2>/dev/null || echo SteamBox)"
@@ -64,6 +67,7 @@ boxart = "/usr/share/steambox/moonshine/desktop-plasma.png"
 [[application]]
 title = "Steam Big Picture"
 command = ["/usr/local/bin/scripts/moonshine-app.sh", "/usr/local/bin/steam", "-gamepadui"]
+launch_timeout_secs = 0
 stdout = "append:/home/arcade/.cache/moonshine/steam-big-picture.log"
 stderr = "append:/home/arcade/.cache/moonshine/steam-big-picture.log"
 boxart = "/usr/share/steambox/moonshine/steam-bigpicture.png"
@@ -73,6 +77,7 @@ env = { PROTON_ENABLE_WAYLAND = "1" }
 [[application]]
 title = "Mode SteamOS (Gamescope)"
 command = ["/usr/bin/moonshine-gamescope", "-e", "--", "/usr/local/bin/scripts/moonshine-app.sh", "/usr/local/bin/steam", "-gamepadui"]
+launch_timeout_secs = 0
 stdout = "append:/home/arcade/.cache/moonshine/mode-steamos.log"
 stderr = "append:/home/arcade/.cache/moonshine/mode-steamos.log"
 boxart = "/usr/share/steambox/moonshine/steam-gamescope.png"
@@ -89,6 +94,7 @@ boxart = "/usr/share/steambox/moonshine/emulationstation.png"
 type = "steam"
 library = "\$HOME/.local/share/Steam"
 command = ["/usr/local/bin/scripts/moonshine-app.sh", "/usr/local/bin/steam", "-gamepadui", "steam://rungameid/{game_id}"]
+launch_timeout_secs = 0
 stdout = "append:/home/arcade/.cache/moonshine/steam-jeu.log"
 stderr = "append:/home/arcade/.cache/moonshine/steam-jeu.log"
 env = { PROTON_ENABLE_WAYLAND = "1" }

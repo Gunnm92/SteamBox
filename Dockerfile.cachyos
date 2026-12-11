@@ -732,8 +732,10 @@ RUN setcap cap_net_admin,cap_net_raw+ep /usr/bin/nethogs && \
 # réglage que Steam Headless v2 (josh5/steam-headless:2, analysé le 24/11).
 # Essai du 24/11 : Steam Link OK sous KWin, capture « Desktop PipeWire NV12 +
 # NVENC HEVC » après une autorisation de partage d'écran donnée une fois.
-RUN printf '#!/bin/sh\nexec env SDL_JOYSTICK_HIDAPI_PS5_RUMBLE=1 /usr/bin/steam -pipewire -pipewire-dmabuf -steamos3 -steampal -steamdeck "$@"\n' > /usr/local/bin/steam && \
-    chmod +x /usr/local/bin/steam
+# Attente de la DualSense avant Big Picture (11/12, TASK-005) : expliquée dans
+# le script.
+COPY root-cachyos/usr/local/bin/steam /usr/local/bin/steam
+RUN chmod 755 /usr/local/bin/steam
 
 # ── 1a6. DXVK — injecte les DLL dans les préfixes Wine (dxvk-mingw-git ne le
 # fait pas tout seul, contrairement à un vrai paquet dxvk-bin ; setup.sh doit
