@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-005 — 2026-12-11
+**What:** Page des propriétés Steam qui se ferme avec CSS Loader : close sans correctif, bug non reproductible.
+**Decisions:** Mako conservé (pas en double, c'est son nom affiché).
+**Outcome:** Cause non prouvée ; hypothèse d'une mauvaise installation des thèmes. Si le bug revient, laisser Steam ouvert et inspecter par CEF (port 8080).
+
+---
+
 ## TASK-010 — 2026-12-10
 **What:** Ludothèque sur /userdata et Steam sur /Steam ; /config/games supprimé, lien Games gardé (cause des échecs FitGirl).
 **Decisions:** raccourcis Steam convertis sur place, identifiants inchangés ; Heroic non converti (plus utilisé).

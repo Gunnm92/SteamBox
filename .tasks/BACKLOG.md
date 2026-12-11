@@ -1,22 +1,5 @@
 # Backlog
 
-## TASK-005: Un plugin Decky ferme la page des propriétés des jeux dans Steam
-**Priority:** P2 | **Tags:** decky, steam, bug
-**Updated:** 2026-12-06 23:04
-
-Constaté le 06/12 dans une session Moonshine : la roue des propriétés d'un jeu (Big Picture ou overlay) affiche la page un instant, puis elle disparaît. Pareil sous gamescope. Avec Decky coupé (`/command/s6-svc -d /run/service/svc-decky-loader`, puis Steam relancé), la page reste ouverte. C'est donc Decky.
-
-Decky Loader 3.3.1 est la dernière version stable (la 4.0.0 n'existe qu'en préversion) : le coupable est probablement un plugin. Leurs journaux (`~arcade/.local/var/opt/decky-loader/logs/`) ne montrent aucune erreur à ce moment-là.
-
-**Plugins installés** (`~arcade/.local/var/opt/decky-loader/plugins`) :
-- SDH-CssLoader 2.1.3 (thèmes CSS) — suspect n° 1
-- decky-steamgriddb 1.8.1 (ajoute des entrées aux pages de jeux) — suspect n° 2
-- Decky-Framegen 0.11.15, LetMeReShade 1.8
-- Mako 5.0.0, en double (`pluginOrder` le nomme « MAKO - Frame Generation »)
-
-**Méthode :** désactiver les plugins par moitiés. Chaque essai demande de relancer Steam (nouvelle session Moonlight).
-
----
 
 ## TASK-003: Chantier steambox-games (routeur de jeux en Go)
 **Priority:** P3
