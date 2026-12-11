@@ -36,9 +36,6 @@
 
 set -uo pipefail
 
-CACHE_DIR="/config/nvidia-drivers"
-mkdir -p "${CACHE_DIR}"
-
 extract_driver_version() {
     grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1
 }
@@ -94,44 +91,41 @@ if [ "${need_dlss}" = false ] && [ "${need_compat32}" = false ]; then
     exit 0
 fi
 
-RUN_FILE="${CACHE_DIR}/NVIDIA-Linux-x86_64-${nvidia_host_driver_version}.run"
-if [ ! -f "${RUN_FILE}" ]; then
-    echo "[nvidia] Téléchargement du driver ${nvidia_host_driver_version}..."
-    declare -a SOURCES=(
-        "https://download.nvidia.com/XFree86/Linux-x86_64/${nvidia_host_driver_version}/NVIDIA-Linux-x86_64-${nvidia_host_driver_version}.run"
-        "https://us.download.nvidia.com/XFree86/Linux-x86_64/${nvidia_host_driver_version}/NVIDIA-Linux-x86_64-${nvidia_host_driver_version}.run"
-        "https://international.download.nvidia.com/XFree86/Linux-x86_64/${nvidia_host_driver_version}/NVIDIA-Linux-x86_64-${nvidia_host_driver_version}.run"
-    )
-    downloaded=false
-    for url in "${SOURCES[@]}"; do
-        echo "[nvidia]   essai : ${url}"
-        if wget -q -O "${RUN_FILE}.tmp" "${url}" 2>&1; then
-            mv "${RUN_FILE}.tmp" "${RUN_FILE}"
-            downloaded=true
-            break
-        else
-            rm -f "${RUN_FILE}.tmp"
-            echo "[nvidia]   échec"
-        fi
-    done
-    if [ "${downloaded}" != "true" ]; then
-        echo "[nvidia] ERREUR : téléchargement impossible pour ${nvidia_host_driver_version} — DLSS indisponible sous Proton"
-        exit 0
+# Installeur téléchargé hors de /config et effacé à la sortie, même en cas
+# d'échec (11/12) : il restait dans le home (/config/nvidia-drivers) alors
+# qu'il ne sert qu'une fois par conteneur, les fichiers utiles étant copiés
+# dans /usr. Contrepartie : nouveau téléchargement à chaque conteneur recréé
+# (pas à un simple redémarrage, voir le test « déjà en place » ci-dessus).
+WORK_DIR=$(mktemp -d /var/tmp/nvidia-XXXXXX) || exit 1
+trap 'rm -rf "${WORK_DIR}"' EXIT
+
+RUN_FILE="${WORK_DIR}/NVIDIA-Linux-x86_64-${nvidia_host_driver_version}.run"
+echo "[nvidia] Téléchargement du driver ${nvidia_host_driver_version}..."
+declare -a SOURCES=(
+    "https://download.nvidia.com/XFree86/Linux-x86_64/${nvidia_host_driver_version}/NVIDIA-Linux-x86_64-${nvidia_host_driver_version}.run"
+    "https://us.download.nvidia.com/XFree86/Linux-x86_64/${nvidia_host_driver_version}/NVIDIA-Linux-x86_64-${nvidia_host_driver_version}.run"
+    "https://international.download.nvidia.com/XFree86/Linux-x86_64/${nvidia_host_driver_version}/NVIDIA-Linux-x86_64-${nvidia_host_driver_version}.run"
+)
+downloaded=false
+for url in "${SOURCES[@]}"; do
+    echo "[nvidia]   essai : ${url}"
+    if wget -q -O "${RUN_FILE}" "${url}" 2>&1; then
+        downloaded=true
+        break
+    else
+        rm -f "${RUN_FILE}"
+        echo "[nvidia]   échec"
     fi
+done
+if [ "${downloaded}" != "true" ]; then
+    echo "[nvidia] ERREUR : téléchargement impossible pour ${nvidia_host_driver_version} — DLSS et libs 32 bits indisponibles"
+    exit 0
 fi
 chmod +x "${RUN_FILE}" 2>/dev/null || true
 
-# Extraction dans un dossier TEMPORAIRE, supprimé immédiatement après copie
-# (audit M4, 05/09) — contrairement à l'ancienne version qui gardait cette
-# extraction en cache indéfiniment sur /config pour un usage différé
-# (l'install Xorg) qui n'existe plus ici.
-# mktemp -u (ne crée rien, donne juste un nom) : --extract-only crée
-# lui-même le dossier cible et REFUSE s'il existe déjà ("The directory
-# ... already exists") — avec un mktemp -d classique (qui pré-crée le
-# dossier), cet appel échouait silencieusement depuis toujours (stderr vers
-# /dev/null) et n'a donc jamais réellement extrait quoi que ce soit,
-# confirmé en direct le 06/09.
-extract_dir=$(mktemp -u -d "${CACHE_DIR}/extract-XXXXXX")
+# --extract-only crée lui-même le dossier cible et REFUSE s'il existe déjà
+# (« The directory ... already exists ») : ne jamais le créer avant.
+extract_dir="${WORK_DIR}/extract"
 "${RUN_FILE}" --extract-only --target "${extract_dir}" >/dev/null 2>&1
 
 if [ "${need_dlss}" = true ]; then
@@ -203,5 +197,3 @@ if [ "${need_compat32}" = true ]; then
         echo "[nvidia] compat32 : dossier 32/ absent du .run ${nvidia_host_driver_version} (driver sans support 32 bits ?)"
     fi
 fi
-
-rm -rf "${extract_dir}"
