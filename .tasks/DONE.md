@@ -1,5 +1,16 @@
 # Done
 
+## TASK-012: Caches NVIDIA/DXVK invisibles dans le bac à sable pressure-vessel
+**Priority:** P1 | **Tags:** nvidia, proton
+**Updated:** 2026-12-13 02:26
+
+__GL_SHADER_DISK_CACHE_PATH et DXVK_STATE_CACHE_PATH pointent vers /var/cache/steambox, absent du bac à sable pressure-vessel (umu, Steam Linux Runtime) : vérifié le 13/12, Z:\var\cache n'y contient pas steambox. Le pilote ne garde rien : VODKA/GTA6 recompilait ~45 000 pipelines à chaque lancement, cache nv-shader à 2 Mo. Touche tous les jeux lancés par umu.
+
+### Plan
+
+Fait le 13/12 : Dockerfile.cachyos ENV PRESSURE_VESSEL_FILESYSTEMS_RW=/var/cache/steambox, __GL_SHADER_DISK_CACHE_SIZE 10 Go, __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1, commentaire de l'audit complété. Testé dans le conteneur (prefix jetable, umu) : Z:\var\cache\steambox visible avec la variable, absent sans. wsquashfs-launcher non concerné (ses propres caches). Effectif au prochain build ; make lint OK, pas de build. gta6 (VODKA) garde son cache /config/.cache/vodka-nvidia.
+
+---
 ## TASK-011: NGX : copier nvngx_update.exe du pilote pour Proton
 **Priority:** P2 | **Tags:** nvidia, dlss
 **Updated:** 2026-12-13 01:54

@@ -1369,6 +1369,11 @@ RUN ln -sf /usr/local/bin/scripts/run-exe.sh /usr/local/bin/run-exe && \
 # alors que le stockage écrivable du conteneur est sur le pool Docker
 # direct (typiquement le pool cache Unraid). Cache non persistant entre
 # recréations du conteneur, contre un accès disque nettement plus rapide.
+# Exposé dans le bac à sable pressure-vessel (umu, Steam Linux Runtime) par
+# PRESSURE_VESSEL_FILESYSTEMS_RW (ENV plus bas, 13/12) : /var n'y est pas
+# partagé, le pilote ne gardait rien (Z:\var\cache sans steambox, cache à
+# 2 Mo) et un jeu recompilait tous ses pipelines à chaque lancement (VODKA :
+# ~45 000). 10 Go sans nettoyage du pilote : 1 Go ne tient pas un gros jeu.
 RUN mkdir -p /var/cache/steambox/dxvk /var/cache/steambox/nv-shader && \
     chmod -R 1777 /var/cache/steambox
 
@@ -1430,7 +1435,9 @@ ENV SEATD_VTBOUND=0 \
     LANG=en_US.UTF-8 \
     DXVK_STATE_CACHE_PATH=/var/cache/steambox/dxvk \
     __GL_SHADER_DISK_CACHE_PATH=/var/cache/steambox/nv-shader \
-    __GL_SHADER_DISK_CACHE_SIZE=1073741824 \
+    __GL_SHADER_DISK_CACHE_SIZE=10737418240 \
+    __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1 \
+    PRESSURE_VESSEL_FILESYSTEMS_RW=/var/cache/steambox \
     S6_KEEP_ENV=1 \
     S6_CMD_WAIT_FOR_SERVICES_MAXTIME=0 \
     S6_VERBOSITY=2

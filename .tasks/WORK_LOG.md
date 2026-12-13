@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-012 — 2026-12-13
+**What:** caches NVIDIA/DXVK de l image exposés dans le bac à sable pressure-vessel (PRESSURE_VESSEL_FILESYSTEMS_RW), cache NVIDIA 1 → 10 Go.
+**Decisions:** garder /var/cache/steambox (choix de l audit) plutôt que /config ; wsquashfs-launcher non concerné.
+**Outcome:** effectif au prochain build ; avant, tout jeu umu/Steam recompilait ses pipelines à chaque lancement.
+
+---
+
 ## TASK-011 — 2026-12-13
 **What:** install-nvidia-userspace.sh copie aussi nvngx_update.exe du .run pour Proton.
 **Decisions:** retéléchargement unique pour les conteneurs existants ; repère .sans-nvngx_update si un .run ne le fournit pas.
