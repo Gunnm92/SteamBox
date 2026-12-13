@@ -1,5 +1,6 @@
 #!/bin/bash
-# SteamBox (CachyOS) — Extraction du DLL DLSS (nvngx.dll/_nvngx.dll) et des
+# SteamBox (CachyOS) — Extraction de NGX pour Proton (nvngx.dll, _nvngx.dll,
+# nvngx_update.exe) et des
 # libs userspace NVIDIA 32 bits, depuis l'installeur .run NVIDIA officiel
 # matché à la version du driver host.
 #
@@ -80,6 +81,15 @@ LIB32_DIR="/usr/lib32"
 
 need_dlss=false
 [ -f "${nvidia_wine_dir}/nvngx.dll" ] || need_dlss=true
+# nvngx_update.exe (13/12) : outil de mise à jour de NGX que Proton copie dans
+# le prefix avec les deux DLL. Sans lui, Streamline écrit « NGX Updater not
+# available » et Proton « Error while copying ... nvngx_update.exe ». Ajouté
+# après coup : un conteneur qui n'a que les DLL retélécharge le .run une fois.
+# Un .run qui ne le fournit pas laisse un repère, pour ne pas retélécharger à
+# chaque démarrage.
+if [ ! -f "${nvidia_wine_dir}/nvngx_update.exe" ] && [ ! -f "${nvidia_wine_dir}/.sans-nvngx_update" ]; then
+    need_dlss=true
+fi
 
 need_compat32=false
 if [ -d "${LIB32_DIR}" ] && [ ! -f "${LIB32_DIR}/libGLX_nvidia.so.${nvidia_host_driver_version}" ]; then
@@ -134,6 +144,15 @@ if [ "${need_dlss}" = true ]; then
         cp "${extract_dir}/nvngx.dll" "${extract_dir}/_nvngx.dll" "${nvidia_wine_dir}/"
         chmod 644 "${nvidia_wine_dir}/nvngx.dll" "${nvidia_wine_dir}/_nvngx.dll"
         echo "[nvidia] nvngx.dll/_nvngx.dll (DLSS) installés dans ${nvidia_wine_dir}"
+        if [ -f "${extract_dir}/nvngx_update.exe" ]; then
+            cp "${extract_dir}/nvngx_update.exe" "${nvidia_wine_dir}/"
+            chmod 755 "${nvidia_wine_dir}/nvngx_update.exe"
+            rm -f "${nvidia_wine_dir}/.sans-nvngx_update"
+            echo "[nvidia] nvngx_update.exe (mises à jour NGX) installé dans ${nvidia_wine_dir}"
+        else
+            touch "${nvidia_wine_dir}/.sans-nvngx_update"
+            echo "[nvidia] nvngx_update.exe absent du .run ${nvidia_host_driver_version} — mises à jour NGX indisponibles"
+        fi
     else
         echo "[nvidia] nvngx.dll introuvable dans le .run ${nvidia_host_driver_version} — DLSS indisponible sous Proton"
     fi

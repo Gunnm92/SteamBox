@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-011 — 2026-12-13
+**What:** install-nvidia-userspace.sh copie aussi nvngx_update.exe du .run pour Proton.
+**Decisions:** retéléchargement unique pour les conteneurs existants ; repère .sans-nvngx_update si un .run ne le fournit pas.
+**Outcome:** appliqué dans le conteneur, l'erreur « NGX Updater not available » de Streamline doit disparaître (vu avec VODKA).
+
+---
+
 ## TASK-005 — 2026-12-11
 **What:** Propriétés des jeux Steam inaccessibles à la manette : Steam ouvrait la DualSense deux fois, chaque appui comptait double.
 **Decisions:** Le lanceur steam attend la manette (3 s au plus) ; launch_timeout_secs = 0 dans Moonshine pour ramener l'attente à 1,4 s.

@@ -1,5 +1,16 @@
 # Done
 
+## TASK-011: NGX : copier nvngx_update.exe du pilote pour Proton
+**Priority:** P2 | **Tags:** nvidia, dlss
+**Updated:** 2026-12-13 01:54
+
+install-nvidia-userspace.sh ne copie que nvngx.dll/_nvngx.dll dans nvidia/wine. Proton y cherche aussi nvngx_update.exe (présent dans le .run 620.85.02, manifeste WINE_LIB MODULE:ngx). Sans lui : « Error while copying ... nvngx_update.exe » au premier lancement d'un prefix et « NGX Updater not available. OTA downloads are disabled » côté Streamline (vu avec VODKA le 13/12).
+
+### Plan
+
+Fait le 13/12 : install-nvidia-userspace.sh copie aussi nvngx_update.exe (présent dans le .run 620.85.02) ; need_dlss se déclenche s'il manque, repère .sans-nvngx_update si un .run ne le fournit pas (pas de retéléchargement à chaque démarrage). Appliqué dans le conteneur en root : fichier posé, second passage « rien à faire ». Copié aussi dans le prefix VODKA. Pas de build.
+
+---
 ## TASK-005: Manette vue deux fois par Steam sous Moonshine : chaque appui est doublé (propriétés des jeux inaccessibles)
 **Priority:** P2 | **Tags:** moonshine, steam, manette, bug
 **Updated:** 2026-12-11 17:58
