@@ -364,6 +364,8 @@ RUN sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf && \
 # processus aux applis par leurs .desktop, sans systemd (seul son onglet
 # Services, qui interroge systemd, n'a rien à montrer ici). nethogs : débit
 # réseau par processus de Mission Center (capacités posées plus bas, 1a3b'').
+# webkit2gtk-4.1 (14/12, demande utilisateur) : fournit libwebkit2gtk-4.1.so.0,
+# exigée par les applis GTK/Tauri qui affichent une vue web (absente jusque-là).
 RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
       seatd libinput \
       plasma-desktop dolphin konsole kate plasma-pa pavucontrol mission-center nethogs \
@@ -371,7 +373,7 @@ RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
       gvfs gvfs-smb smbclient \
       xdg-desktop-portal-gtk \
       kwin xdg-desktop-portal-kde libkscreen systemsettings kscreen \
-      gtk3 \
+      gtk3 webkit2gtk-4.1 \
       xorg-xwayland wayland libxkbcommon \
       mesa vulkan-icd-loader vulkan-tools \
       core/lib32-gcc-libs core/lib32-glibc extra/libpulse extra/libasyncns \
