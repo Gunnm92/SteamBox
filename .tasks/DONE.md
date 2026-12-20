@@ -1,5 +1,21 @@
 # Done
 
+## TASK-016: Thèmes d'EmulationStation dans /userdata/themes, comme Batocera
+**Priority:** P3 | **Tags:** emulationstation, stockage
+**Updated:** 2026-12-20 14:01
+
+Les thèmes (7,6 Go) sont dans `~/.emulationstation/themes`, donc dans l'appdata, hors du mover. Batocera les lit dans `/userdata/themes` (`#if BATOCERA` dans `Paths.cpp`) ; notre build accepte le même chemin par `emulationstation.ini` (`themes=…`).
+
+### Plan
+
+Fait le 20/12 :
+- `THEMES_DIR` (`GAMES_THEMES_DIR`, défaut `$GAMES_DIR/themes`) dans `steambox-env.sh`, suivi par `es-systems-gen.sh` et `rgs-update.sh` (`~/.emulationstation/themes` reste lu, prioritaire).
+- `init_emulationstation.sh` écrit `emulationstation.ini` : `themes=` et `root=` (sinon `root` passerait à `/config`).
+- 7 705 fichiers copiés, comparés octet par octet, originaux retirés. Scripts posés dans le conteneur en place.
+- Vérifié : ES hors écran affiche ckau-book-PixN depuis `/userdata/themes`, `es_systems.cfg` inchangé, `rgs-update theme` réel sans écart, sauvegarde rclone entre volumes.
+- Reste : `make push` par l'utilisateur, essai en session Moonlight.
+
+---
 ## TASK-014: Start + Select pour quitter un jeu, partout
 **Priority:** P2 | **Tags:** manette, retroarch, arcade
 **Updated:** 2026-12-20 09:36

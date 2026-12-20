@@ -6,13 +6,14 @@
 # génériques sinon. Les services s6 les reçoivent via with-contenv.
 # shellcheck disable=SC2034  # variables lues par les scripts qui sourcent
 
-# Ludothèque : GAMES_DIR/{roms,bios,saves} par défaut (arborescence
+# Ludothèque : GAMES_DIR/{roms,bios,saves,themes} par défaut (arborescence
 # Batocera). Chaque dossier peut être placé ailleurs individuellement —
 # GAMES_ROMS_DIR existait déjà avant ce fichier, gardé tel quel.
 GAMES_DIR="${GAMES_DIR:-/config/games}"
 ROMS_DIR="${GAMES_ROMS_DIR:-${GAMES_DIR}/roms}"
 BIOS_DIR="${GAMES_BIOS_DIR:-${GAMES_DIR}/bios}"
 SAVES_DIR="${GAMES_SAVES_DIR:-${GAMES_DIR}/saves}"
+THEMES_DIR="${GAMES_THEMES_DIR:-${GAMES_DIR}/themes}"
 
 # Clavier (XKB) des sessions Moonlight seulement : [compositor.keyboard] de
 # Moonshine, écrit une fois par init_moonshine.sh (07/12 ; XKB_DEFAULT_* du

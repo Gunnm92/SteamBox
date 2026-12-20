@@ -33,7 +33,11 @@ set -euo pipefail
 RGS_URL="${RGS_URL:-http://rgsretro1986.ds78102.seedhost.eu}"
 ARCHIVE_URL="${RGS_URL}/update/v43/update.tar.gz"
 WAL_DIR="${WAL_DIR:-${HOME}/.local/share/windows-arcade-loader}"
-THEMES_DIR="${HOME}/.emulationstation/themes"
+# shellcheck source=steambox-env.sh
+. /usr/local/bin/scripts/steambox-env.sh   # THEMES_DIR (ludothèque)
+# Ancien emplacement, encore lu par ES (et prioritaire) : un thème resté là
+# y est mis à jour.
+THEMES_DIR_HOME="${HOME}/.emulationstation/themes"
 BACKUP_ROOT="${HOME}/.local/share/steambox/rgs-backup"
 STAMP="${WAL_DIR}/.rgs-update"
 
@@ -44,6 +48,7 @@ Usage : rgs-update [loader|theme|all] [--check] [--force]
 Met à jour depuis le serveur de RGS :
   loader   le Windows arcade loader (${WAL_DIR}) et son GE-Proton
   theme    les thèmes RGS installés dans ${THEMES_DIR}
+           (ou ${THEMES_DIR_HOME})
   all      les deux (par défaut)
 
   --check  dit seulement si le loader a une mise à jour (aucune écriture)
@@ -192,10 +197,12 @@ print(f"  {found} fichiers du loader extraits", file=sys.stderr)
 
 # ── Thèmes ────────────────────────────────────────────────────────────────────
 update_themes() {
-    local theme opts any=0
+    local theme dir opts any=0
     local remote=":http,url='${RGS_URL}/':update/Themes"
     for theme in ckau-book-PixN Hypermax-Plus-PixN Carbon-PixN ckau-book; do
-        [[ -d "${THEMES_DIR}/${theme}" ]] || continue
+        dir="${THEMES_DIR_HOME}/${theme}"
+        [[ -d "${dir}" ]] || dir="${THEMES_DIR}/${theme}"
+        [[ -d "${dir}" ]] || continue
         any=1
         (( check )) && { echo "Thème ${theme} : installé (synchronisé sans --check)"; continue; }
         echo "Thème ${theme} : synchronisation…"
@@ -203,9 +210,9 @@ update_themes() {
         [[ -t 1 ]] && opts+=(--progress)
         # Comme RGS : pas les vidéos de Hypermax-Plus (trop lourdes).
         [[ "${theme}" == Hypermax-Plus-PixN ]] && opts+=(--exclude '/_inc/videos/**')
-        rclone sync "${remote}/${theme}" "${THEMES_DIR}/${theme}" "${opts[@]}"
+        rclone sync "${remote}/${theme}" "${dir}" "${opts[@]}"
     done
-    (( any )) || echo "Aucun thème RGS installé dans ${THEMES_DIR}."
+    (( any )) || echo "Aucun thème RGS installé dans ${THEMES_DIR} ni ${THEMES_DIR_HOME}."
     (( check )) || echo "Thèmes : à jour (relancer EmulationStation pour les recharger)."
 }
 

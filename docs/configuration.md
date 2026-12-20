@@ -34,8 +34,8 @@ facultatives :
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `GAMES_DIR` | `/config/games` | Ludothèque au format Batocera : `roms/<système>/`, `bios/`, `saves/` |
-| `GAMES_ROMS_DIR`, `GAMES_BIOS_DIR`, `GAMES_SAVES_DIR` | `$GAMES_DIR/…` | Chaque dossier séparément |
+| `GAMES_DIR` | `/config/games` | Ludothèque au format Batocera : `roms/<système>/`, `bios/`, `saves/`, `themes/` (thèmes d'EmulationStation) |
+| `GAMES_ROMS_DIR`, `GAMES_BIOS_DIR`, `GAMES_SAVES_DIR`, `GAMES_THEMES_DIR` | `$GAMES_DIR/…` | Chaque dossier séparément |
 | `KEYBOARD_LAYOUT`, `KEYBOARD_VARIANT` | vide | Disposition XKB du clavier Moonlight (ex. `fr` + `mac`), écrite une fois dans `[compositor.keyboard]` de la config de Moonshine (`init_moonshine.sh`) ; ensuite, à régler depuis le panneau de Moonshine. Sans elle, Moonshine prend `us`. Rien n'est écrit dans `kxkbrc` : le bureau navigateur (Selkies) reçoit déjà les caractères tapés et n'a pas de disposition imposée |
 | `MOONSHINE_LOG` | `info` | Niveau des journaux de Moonshine (`info,moonshine=debug` pour diagnostiquer) |
 | `DESKTOP_PASSWORD` | vide | Mot de passe du bureau navigateur (Selkies, port 6080, identifiant `arcade`) ; vide = sans authentification |

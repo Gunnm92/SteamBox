@@ -57,7 +57,7 @@ ES_HOME="${ES_HOME:-/home/arcade/.emulationstation}"
 theme_set=$(grep -o 'name="ThemeSet" value="[^"]*"' "${ES_HOME}/es_settings.cfg" 2>/dev/null | cut -d'"' -f4)
 declare -A THEME_NAMES=()
 theme_found=""
-for d in "${ES_HOME}/themes/${theme_set}" "/usr/share/emulationstation/themes/${theme_set}"; do
+for d in "${ES_HOME}/themes/${theme_set}" "${THEMES_DIR}/${theme_set}" "/usr/share/emulationstation/themes/${theme_set}"; do
     [[ -n "$theme_set" && -d "$d" ]] || continue
     while IFS= read -r n; do THEME_NAMES[$n]=1; done < <(
         find -L "$d" -type f -path '*/logos/*' -printf '%f\n' 2>/dev/null \
@@ -66,7 +66,7 @@ for d in "${ES_HOME}/themes/${theme_set}" "/usr/share/emulationstation/themes/${
     break
 done
 if [[ -z "${theme_found}" ]]; then
-    echo "es-systems-gen: thème actif '${theme_set:-?}' introuvable (${ES_HOME}), alias appliqués partout" >&2
+    echo "es-systems-gen: thème actif '${theme_set:-?}' introuvable (${ES_HOME}/themes, ${THEMES_DIR}), alias appliqués partout" >&2
 fi
 
 theme_name() {

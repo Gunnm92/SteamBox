@@ -2,12 +2,14 @@
 # Toutes facultatives : la valeur par défaut est indiquée en commentaire.
 
 # ── Ludothèque ───────────────────────────────────────────────────────────────
-# Dossier racine au format Batocera : roms/<système>/, bios/, saves/.
+# Dossier racine au format Batocera : roms/<système>/, bios/, saves/,
+# themes/ (thèmes d'EmulationStation).
 # GAMES_DIR=/config/games
 # Chacun peut être placé ailleurs :
 # GAMES_ROMS_DIR=/config/games/roms
 # GAMES_BIOS_DIR=/config/games/bios
 # GAMES_SAVES_DIR=/config/games/saves
+# GAMES_THEMES_DIR=/config/games/themes
 
 # ── Clavier (XKB) du clavier Moonlight (le bureau navigateur n'en a pas besoin)
 # KEYBOARD_LAYOUT=us

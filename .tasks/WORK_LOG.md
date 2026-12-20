@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-016 — 2026-12-20
+**What:** Thèmes d'EmulationStation (7,6 Go) déplacés de l'appdata vers `/userdata/themes`, comme Batocera.
+**Decisions:** `emulationstation.ini` (`themes=`, `root=`) écrit au démarrage plutôt que des liens ou une recompilation ; `rgs-update` et `es-systems-gen` suivent `THEMES_DIR`.
+**Outcome:** ES vérifié hors écran avec ckau-book-PixN, `rgs-update theme` lancé pour de vrai. Image à reconstruire.
+
+---
+
 ## TASK-014 — 2026-12-20
 **What:** Start + Select quitte le jeu partout (RetroArch, émulateurs, arcade, jeux Windows), à la place de PS + Start.
 **Decisions:** Jeux Windows fermés par wsquashfs-launcher lui-même (SIGUSR1), plus par le chemin du prefix, qui avait changé le 06/12.

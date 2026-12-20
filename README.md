@@ -196,7 +196,8 @@ il lit en flux l'archive `update/v43/update.tar.gz` de RGS (seulement si elle
 a changé), n'en garde que le loader et son GE-Proton, conserve
 `launcher.yaml` (ligne `runner:` alignée sur RGS), `userprofiles/` et les
 prefixes extraits, puis synchronise par rclone les thèmes RGS installés
-(ckau-book-PixN…). `rgs-update --check` dit s'il y a du neuf ; `loader` ou
+(ckau-book-PixN…, dans `themes/` de la ludothèque, comme Batocera ;
+`~/.emulationstation/themes` reste lu). `rgs-update --check` dit s'il y a du neuf ; `loader` ou
 `theme` pour une seule partie. Dans EmulationStation, le système RGS
 propose « Mise à jour RGS » (`roms/rgs/Mise à jour RGS.steambox`, lancé
 par `rgs-update-es.sh` dans un terminal plein écran ; le contenu du fichier

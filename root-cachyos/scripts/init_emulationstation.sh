@@ -20,14 +20,37 @@ OWNER="$(id -u arcade):$(id -g arcade)"
 mkdir -p "${ES_HOME}/themes"
 
 # Thème par défaut (Carbon, celui de Batocera) : lien vers la copie de
-# l'image — ES (build non-Batocera) ne cherche les thèmes QUE dans
-# ~/.emulationstation/themes. Un thème déjà présent (installé ou choisi par
-# l'utilisateur) n'est jamais remplacé.
+# l'image, dans ~/.emulationstation/themes (seul dossier lu par défaut par un
+# build non-Batocera ; THEMES_DIR s'y ajoute plus bas). Un thème déjà
+# présent (installé ou choisi par l'utilisateur) n'est jamais remplacé.
 for theme in "${IMAGE_THEMES}"/*/; do
     [ -d "${theme}" ] || continue
     name=$(basename "${theme}")
     [ -e "${ES_HOME}/themes/${name}" ] || ln -s "${theme%/}" "${ES_HOME}/themes/${name}"
 done
+
+# Thèmes de l'utilisateur dans la ludothèque (20/12), comme Batocera
+# (/userdata/themes) : chemin compilé seulement pour Batocera (#if BATOCERA
+# dans Paths.cpp), repris ici par emulationstation.ini, réécrit à chaque
+# démarrage. root : la seule présence de ce fichier le ferait passer à
+# /config ; ES y range les BIOS de RomM (root/bios) et y mesure l'espace
+# libre, d'où la ludothèque, là aussi comme Batocera. Un dossier absent est
+# ignoré par ES. À nom égal, ~/.emulationstation/themes l'emporte.
+if [ -d "${GAMES_DIR}" ]; then
+    if [ ! -d "${THEMES_DIR}" ]; then
+        if mkdir -p "${THEMES_DIR}"; then
+            chown "${OWNER}" "${THEMES_DIR}" || true
+        else
+            echo "[emulationstation] ${THEMES_DIR} non créé"
+        fi
+    fi
+    cat > "${ES_HOME}/emulationstation.ini" <<EOF
+# Écrit à chaque démarrage par init_emulationstation.sh (GAMES_DIR,
+# GAMES_THEMES_DIR) : ne pas modifier ici.
+root=${GAMES_DIR}
+themes=${THEMES_DIR}
+EOF
+fi
 
 # Réglages par défaut, uniquement au premier démarrage : ensuite c'est ES
 # (menu Réglages) qui fait foi.
@@ -75,4 +98,5 @@ fi
 # /opt/batocera-es/es_input.cfg, consultée par ES quand le fichier
 # utilisateur ne connaît pas une manette.
 
-chown -h "${OWNER}" "${ES_HOME}" "${ES_HOME}/themes" "${ES_HOME}"/es_*.cfg "${CONF}" 2>/dev/null || true
+chown -h "${OWNER}" "${ES_HOME}" "${ES_HOME}/themes" "${ES_HOME}"/es_*.cfg \
+    "${ES_HOME}/emulationstation.ini" "${CONF}" 2>/dev/null || true

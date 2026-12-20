@@ -825,8 +825,8 @@ RUN --mount=type=secret,id=github_token \
 # démarrage par init_emulationstation.sh ; chaque jeu passe par
 # game-launch.sh. Thème Carbon (celui de Batocera, dépôt amont référencé
 # par leur buildroot) dans /usr/share/emulationstation/themes, lié dans
-# ~/.emulationstation/themes par l'init (seul dossier de thèmes que lit un
-# build non-Batocera). Traductions (.mo) dans /usr/share/locale : sous
+# ~/.emulationstation/themes par l'init ; les thèmes de l'utilisateur vont dans
+# themes/ de la ludothèque (emulationstation.ini). Traductions (.mo) dans /usr/share/locale : sous
 # Linux ES passe par gettext (bindtextdomain sur ./locale/lang relatif au
 # dossier COURANT, sinon /usr/share/locale) ; resources/locale n'est lu que
 # par le build Windows — installées ailleurs, ES restait en anglais malgré
