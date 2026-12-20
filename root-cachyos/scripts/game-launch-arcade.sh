@@ -46,8 +46,17 @@ case "${ROM,,}" in
                 "(processus ${pid}). Quitte-le (Hotkey + Start) ou arrête-le" \
                 "(kill -TERM ${pid}) avant d'en lancer un autre."
         fi
+        # EmulationStation lancée par Moonshine (20/12) : son bac à sable (bwrap)
+        # impose NoNewPrivs, fusermount3 n'y est plus setuid et squashfuse est
+        # refusé (« Operation not permitted »). Un espace de noms imbriqué donne
+        # le droit de monter sans fusermount3, comme wsquashfs-launcher. uid
+        # inchangé, et unshare fait exec : même PID.
+        ns=()
+        if grep -q '^NoNewPrivs:[[:space:]]*1' /proc/self/status; then
+            ns=(unshare --user --map-current-user --mount --keep-caps --)
+        fi
         cd "${WAL_DIR}"
-        exec "${WAL_DIR}/arcade-launcher" run "${ROM}" --root "${WAL_DIR}"
+        exec "${ns[@]}" "${WAL_DIR}/arcade-launcher" run "${ROM}" --root "${WAL_DIR}"
         ;;
     *)
         echo "format non pris en charge : ${ROM}" >&2

@@ -20,6 +20,14 @@ set -uo pipefail
 
 [ "$#" -gt 0 ] || { echo "usage : moonshine-app.sh <commande> [arguments…]" >&2; exit 2; }
 
+# Hotkey (PS / Xbox) + Start = quitter le jeu (20/12) : svc-pad-hotkeys tourne
+# hors du bac à sable, il n'en voit ni le runtime privé (fichier d'état écrit
+# par game-launch.sh) ni les PID. EmulationStation reçoit donc son propre
+# surveillant, dans la session ; Moonshine l'arrête avec elle.
+if [[ "$1" == */emulationstation ]]; then
+    PYTHONUNBUFFERED=1 /usr/local/bin/scripts/pad-exit-watcher.py &
+fi
+
 exec dbus-run-session -- /bin/bash -c '
 dbus-update-activation-environment --all \
     || echo "[moonshine-app] environnement non transmis au bus de session" >&2

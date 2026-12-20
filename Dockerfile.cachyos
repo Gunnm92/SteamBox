@@ -832,9 +832,12 @@ RUN --mount=type=secret,id=github_token \
 # par le build Windows — installées ailleurs, ES restait en anglais malgré
 # LANG=fr_FR.UTF-8 (confirmé en direct, deux fois). vlc-plugin-ffmpeg : décodage H.264/AAC des vidéos
 # d'aperçu (MP4) par libVLC — sans lui, aucun décodeur H.264 logiciel.
+# vlc-plugin-pulse (20/12) : son de ces vidéos. Sans lui, libVLC n'a que sa
+# sortie ALSA, qui passe par PipeWire — absent du bac à sable de Moonshine
+# (PulseAudio seul) : « cannot open ALSA device "default": Host is down ».
 RUN --mount=type=secret,id=github_token \
     pacman -S --noconfirm --needed glu sdl2_mixer \
-      libvlc vlc-plugins-base vlc-plugin-ffmpeg && \
+      libvlc vlc-plugins-base vlc-plugin-ffmpeg vlc-plugin-pulse && \
     PREBUILT_REPO=Gunnm92/batocera-es PREBUILT_TAG="${ES_TAG}" \
       /usr/local/lib/steambox-build/prebuilt-fetch batocera-es && \
     [ -f /usr/share/locale/fr/LC_MESSAGES/emulationstation2.mo ] \

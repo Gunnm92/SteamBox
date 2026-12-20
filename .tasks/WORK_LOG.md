@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-013 — 2026-12-20
+**What:** Jeux du Windows arcade loader, son des vidéos et PS + Start dans EmulationStation lancée par Moonshine.
+**Decisions:** `unshare` imbriqué pour le montage FUSE en bac à sable ; surveillance de la manette dans la session d'ES ; disposition borne de RGS gardée.
+**Outcome:** Validé par Moonlight. Le son dépend du correctif moonshine-ds TASK-015 : publier sa release avant le prochain make push.
+
+---
+
 ## TASK-012 — 2026-12-13
 **What:** caches NVIDIA/DXVK de l image exposés dans le bac à sable pressure-vessel (PRESSURE_VESSEL_FILESYSTEMS_RW), cache NVIDIA 1 → 10 Go.
 **Decisions:** garder /var/cache/steambox (choix de l audit) plutôt que /config ; wsquashfs-launcher non concerné.

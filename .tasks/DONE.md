@@ -1,5 +1,23 @@
 # Done
 
+## TASK-013: Windows arcade loader : jeux .squashfs et manette dans EmulationStation lancée par Moonshine
+**Priority:** P1 | **Tags:** arcade, moonshine, manette
+**Updated:** 2026-12-20 09:05
+
+Signalé le 20/12 : contrôles muets. Les essais étaient dans l'ES du bureau Selkies : le clavier du navigateur n'atteint pas /dev/input (lu par arcade-launcher) et la manette tactile était déconnectée avant la 2e partie.
+
+Voie à garantir : ES lancée par Moonshine. Son bac à sable (bwrap, NoNewPrivs) empêche fusermount3 de monter le .squashfs : reproduit avec un bac à sable simulé, « fusermount: mount failed: Operation not permitted ». /dev/input n'y contient que les manettes de la session, aucun clavier.
+
+### Plan
+
+Fait le 20/12, validé par Moonlight (lancement, manette, PS + Start, son des vidéos) :
+- game-launch-arcade.sh : dans le bac à sable de Moonshine (NoNewPrivs), arcade-launcher lancé par `unshare --user --map-current-user --mount --keep-caps` (fusermount3 y est refusé).
+- moonshine-app.sh : pad-exit-watcher.py lancé dans la session d'EmulationStation (svc-pad-hotkeys ne voit ni son runtime privé ni ses PID).
+- Dockerfile : vlc-plugin-pulse (VLC n'avait que ALSA → PipeWire, absent du bac à sable). Exige aussi le correctif moonshine-ds TASK-015, installé à chaud : publier la release et passer MOONSHINE_DS_TAG avant le prochain make push.
+- Boutons de VF eSports : disposition borne de RGS gardée (choix de l'utilisateur).
+- Limites : pas de clavier ni souris pour le loader sous Moonshine ; PS + Start non traité pour ES ouverte depuis « Bureau Plasma » de Moonshine ; pas de musique de fond (/userdata/music absent).
+
+---
 ## TASK-012: Caches NVIDIA/DXVK invisibles dans le bac à sable pressure-vessel
 **Priority:** P1 | **Tags:** nvidia, proton
 **Updated:** 2026-12-13 02:26
