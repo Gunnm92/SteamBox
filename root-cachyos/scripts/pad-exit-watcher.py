@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """Raccourci manette « quitter le jeu » (service s6 svc-pad-hotkeys depuis le
-27/09), équivalent du Hotkey + Start d'evmapy sous Batocera, pour les jeux
+27/09), équivalent d'evmapy sous Batocera, pour les jeux
 lancés par game-launch.sh hors RetroArch (qui gère ses propres raccourcis) :
 émulateurs autonomes et jeux Wine (wsquashfs-launcher).
 
 Service permanent plutôt qu'un surveillant par partie : supervisé par s6,
 SDL initialisé une seule fois, et base d'un futur équivalent d'evmapy
 (fichiers .keys Batocera). game-launch.sh décrit le jeu en cours dans
-$XDG_RUNTIME_DIR/steambox-game (pid=, prefix=, rom=) ; sans jeu en cours,
+$XDG_RUNTIME_DIR/steambox-game (pid=, launcher=, rom=) ; sans jeu en cours,
 les manettes ne sont pas lues (coût nul entre deux parties).
 
 Lit les manettes via SDL — seule voie qui voyait la DualSense virtuelle
 (uhid) de Sunshine ici (pas de hid-playstation dans le noyau Unraid, evdev
 muet), et qui lit aussi la DualSense USB/IP de Moonshine — et
-sur Hotkey (PS / Xbox / Guide) + Start tenus ensemble :
-  - jeu Wine (prefix=) : wineserver -k sur le prefix du jeu, puis SIGKILL
-    des processus restants de ce prefix ; wsquashfs-launcher démonte
-    ensuite normalement ;
+sur Start + Select (Options + Share) tenus ensemble — même raccourci partout
+depuis le 20/12 (avant : PS + Start), celui du loader d'arcade de RGS et de
+RetroArch (init_retroarch.sh) :
+  - jeu Wine (launcher=wsquashfs) : SIGUSR1 à wsquashfs-launcher, comme son
+    --stop : il arrête Wine, puis finit normalement (sauvegardes, démontage) ;
+    les processus Wine encore là après 30 s sont tués ;
+  - loader d'arcade de RGS (.squashfs, .windowsloader) : il se ferme lui-même
+    sur ce raccourci ; arrêté comme ci-dessous s'il est encore là après 10 s ;
   - sinon : SIGTERM au processus du jeu, SIGKILL 5 s plus tard s'il reste.
 
 Clavier : Alt + F4 (Alt gauche ou droit), lu sur les périphériques
@@ -32,11 +36,13 @@ import os
 import select
 import signal
 import struct
-import subprocess
 import time
 
 STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "steambox-game")
-GUIDE, START = 5, 6          # SDL_CONTROLLER_BUTTON_GUIDE / _START
+BACK, START = 4, 6           # SDL_CONTROLLER_BUTTON_BACK (Select / Share) / _START
+SELF_EXIT = (".squashfs", ".windowsloader")   # loader de RGS : exit_combo [back, start]
+SELF_EXIT_WAIT = 10.0        # délai laissé à sa propre fermeture
+LAUNCHER_WAIT = 30.0         # wsquashfs-launcher : jusqu'à 25 s s'il doit forcer
 IDLE_POLL = 1.0              # sans jeu : vérifie seulement le fichier d'état
 GAME_POLL = 0.05             # en jeu : manettes lues à 20 Hz (un appui naturel
                              # des deux boutons dure ~0,2 s, vu en direct)
@@ -71,37 +77,77 @@ def read_state():
         except OSError:
             pass
         return None
-    return pid, state.get("prefix", ""), state.get("rom", "")
+    return pid, state.get("launcher", ""), state.get("rom", "")
 
 
-def wine_prefix_pids(prefix):
-    """Processus dont l'environnement porte ce WINEPREFIX (comme le repli de
-    stopWineServer() dans batocera-wine)."""
-    needle = ("WINEPREFIX=" + prefix).encode()
-    pids = []
+def descendants(root):
+    """PID de root et de tous ses descendants."""
+    children = {}
     for d in os.listdir("/proc"):
         if not d.isdigit():
             continue
         try:
-            with open(f"/proc/{d}/environ", "rb") as f:
-                if needle in f.read().split(b"\0"):
-                    pids.append(int(d))
-        except OSError:
+            with open(f"/proc/{d}/stat") as f:
+                ppid = int(f.read().rpartition(")")[2].split()[1])
+        except (OSError, ValueError, IndexError):
             continue
-    return pids
+        children.setdefault(ppid, []).append(int(d))
+    out = [root]
+    for pid in out:
+        out += children.get(pid, [])
+    return out
 
 
-def quit_game(pid, prefix):
-    if prefix:
-        env = dict(os.environ, WINEPREFIX=prefix)
-        subprocess.run(["wineserver", "-k"], env=env,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        time.sleep(3)
-        for p in wine_prefix_pids(prefix):
-            try:
-                os.kill(p, signal.SIGKILL)
-            except OSError:
-                pass
+def is_launcher(pid):
+    """wsquashfs-launcher, ses aides (--serve-image) comprises."""
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            return b"wsquashfs-launcher" in os.path.basename(f.read().split(b"\0")[0])
+    except OSError:
+        return False
+
+
+def is_wine(pid):
+    """Programme Windows ou wineserver : le reste (umount, synchronisation des
+    sauvegardes lancée par wsquashfs-launcher…) n'est jamais tué."""
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            name = f.read().split(b"\0")[0].lower()
+    except OSError:
+        return False
+    return name.endswith(b".exe") or os.path.basename(name) == b"wineserver"
+
+
+def send(pids, sig):
+    for p in pids:
+        try:
+            os.kill(p, sig)
+        except OSError:
+            pass
+
+
+def quit_wsquashfs(game):
+    """Arrêt par le lanceur lui-même : ne dépend pas de l'emplacement du
+    prefix (déplacé le 06/12, l'ancien arrêt par chemin ne fermait plus rien).
+    Le signal va aussi à l'étage extérieur du lanceur (espace de noms) et à
+    --serve-image, qui l'ignorent (programmes Go sans écoute de SIGUSR1)."""
+    pid = game[0]
+    send([p for p in descendants(pid) if is_launcher(p)], signal.SIGUSR1)
+    end = time.monotonic() + LAUNCHER_WAIT
+    while time.monotonic() < end:
+        if read_state() != game:
+            return
+        time.sleep(0.2)
+    left = [p for p in descendants(pid) if is_wine(p)]
+    if left:
+        log(f"jeu encore là : {len(left)} processus Wine tués")
+        send(left, signal.SIGKILL)
+
+
+def quit_game(game):
+    pid, launcher, _ = game
+    if launcher == "wsquashfs":
+        quit_wsquashfs(game)
         return
     try:
         os.kill(pid, signal.SIGTERM)
@@ -125,12 +171,25 @@ KBD_RESCAN = 5.0                 # rescan des claviers pendant une partie
 
 def end_game(game, reason):
     log(reason)
-    quit_game(game[0], game[1])
+    quit_game(game)
     # Pas de double déclenchement pendant la fermeture.
     for _ in range(100):
         if read_state() is None:
             break
         time.sleep(0.1)
+
+
+def closes_itself(game):
+    """Loader de RGS : laisse sa fermeture se faire, sans signal en plus."""
+    if not game[2].lower().endswith(SELF_EXIT):
+        return False
+    end = time.monotonic() + SELF_EXIT_WAIT
+    while time.monotonic() < end:
+        if read_state() != game:
+            log("Start + Select : jeu fermé par son loader")
+            return True
+        time.sleep(0.1)
+    return False
 
 
 def _key_bits(fd):
@@ -258,9 +317,10 @@ def main():
                     log(f"manette {i} ouverte ({sdl.SDL_GameControllerNameForIndex(i).decode(errors='replace')})")
         for i in [i for i, gc in pads.items() if not sdl.SDL_GameControllerGetAttached(gc)]:
             sdl.SDL_GameControllerClose(pads.pop(i))
-        if any(sdl.SDL_GameControllerGetButton(gc, GUIDE) and
+        if any(sdl.SDL_GameControllerGetButton(gc, BACK) and
                sdl.SDL_GameControllerGetButton(gc, START) for gc in pads.values()):
-            end_game(game, "Hotkey + Start : fermeture du jeu")
+            if not closes_itself(game):
+                end_game(game, "Start + Select : fermeture du jeu")
             continue
         # Attend aussi les touches clavier (GAME_POLL au plus) ; pas de
         # boucle serrée sans clavier ouvert.

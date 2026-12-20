@@ -311,7 +311,9 @@ root-cachyos/
   `svc-pad-hotkeys`, qui lit les claviers dans `/dev/input` pendant une
   partie. Il faut que `arcade` puisse lire ces périphériques (groupe
   `steambox-input`).
-- **PS / Xbox + Start ne ferme pas le jeu** → service `svc-pad-hotkeys`
+- **Start + Select (Options + Share) ferme le jeu**, partout : émulateurs, jeux
+  Wine, arcade et RetroArch (PS + Rond y ouvre toujours le menu). S'il ne ferme
+  pas le jeu, hors RetroArch → service `svc-pad-hotkeys`
   (journal dans `docker logs`, préfixe `[pad-hotkeys]`) ; le jeu en cours
   est décrit dans `$XDG_RUNTIME_DIR/steambox-game` par `game-launch.sh`.
   Relance manuelle :

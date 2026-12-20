@@ -1,5 +1,5 @@
 #!/command/with-contenv bash
-# Raccourcis pendant les parties (27/09) : Hotkey (PS / Xbox) + Start, et
+# Raccourcis pendant les parties (27/09) : Start + Select, et
 # Alt + F4 au clavier, ferment le jeu en cours, comme evmapy sous Batocera —
 # voir scripts/pad-exit-watcher.py. Service permanent (plutôt qu'un surveillant
 # lancé à chaque partie par game-launch.sh) : supervisé, SDL initialisé une

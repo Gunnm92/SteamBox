@@ -43,7 +43,7 @@ case "${ROM,,}" in
             # terminé entre-temps (set -e, pipefail)
             game=$(tr '\0' '\n' < "/proc/${pid}/cmdline" 2>/dev/null | sed -n '3p') || true
             launch_error "Un jeu d'arcade tourne déjà : $(basename "${game:-?}" .squashfs)" \
-                "(processus ${pid}). Quitte-le (Hotkey + Start) ou arrête-le" \
+                "(processus ${pid}). Quitte-le (Start + Select) ou arrête-le" \
                 "(kill -TERM ${pid}) avant d'en lancer un autre."
         fi
         # EmulationStation lancée par Moonshine (20/12) : son bac à sable (bwrap)

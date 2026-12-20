@@ -115,25 +115,24 @@ fi
 # finie et relance sa musique pendant que le jeu tourne encore (confirmé en
 # direct : House of the Dead 3 toujours actif, un 2e jeu lancé par-dessus).
 exec > "${XDG_RUNTIME_DIR:-/tmp}/game-launch-last.log" 2>&1
-# Hotkey (PS / Xbox) + Start = quitter le jeu, comme evmapy sous Batocera,
+# Start + Select = quitter le jeu, comme evmapy sous Batocera,
 # pour tout ce qui n'est pas RetroArch (qui a ses propres raccourcis) :
 # géré par le service s6 svc-pad-hotkeys (pad-exit-watcher.py, 27/09), qui
 # lit ici le jeu en cours. pid = NOTRE pid, que le jeu reprend via exec
-# ci-dessous. Jeu Wine : signaler le lanceur ne suffit pas à fermer Wine —
-# le service arrête le wineserver du prefix du jeu (même chemin que
-# wsquashfs-launcher : $HOME/.cache/wsquashfs/wine/<jeu>), puis le lanceur
-# démonte normalement. Fichier périmé (jeu terminé) ignoré par le service.
+# ci-dessous. Jeu Wine (launcher=wsquashfs) : le service demande l'arrêt à
+# wsquashfs-launcher (SIGUSR1, comme son --stop), qui ferme Wine puis démonte
+# normalement. Fichier périmé (jeu terminé) ignoré par le service.
 state="${XDG_RUNTIME_DIR:-/tmp}/steambox-game"
 if [[ "${cmd}" != retroarch* ]]; then
-    wine_prefix=""
-    # game-launch-arcade.sh passe les .wsquashfs à wsquashfs-launcher (même
-    # prefix) ; arcade-launcher (.squashfs/.windowsloader) s'arrête lui-même
-    # proprement sur SIGTERM (Wine compris, comme sous RGS) : pas de prefix.
+    launcher=""
+    # game-launch-arcade.sh passe les .wsquashfs à wsquashfs-launcher ;
+    # arcade-launcher (.squashfs/.windowsloader) s'arrête lui-même proprement
+    # sur SIGTERM (Wine compris, comme sous RGS).
     if [[ "${cmd}" == *wsquashfs-launcher* \
           || ( "${cmd}" == *game-launch-arcade.sh* && "${rom_real,,}" == *.wsquashfs ) ]]; then
-        wine_prefix="${WSQUASHFS_CACHE:-${HOME}/.cache/wsquashfs}/wine/$(basename "${rom_real}" .wsquashfs)"
+        launcher="wsquashfs"
     fi
-    printf 'pid=%s\nprefix=%s\nrom=%s\n' "$$" "${wine_prefix}" "${rom_real}" > "${state}.tmp" \
+    printf 'pid=%s\nlauncher=%s\nrom=%s\n' "$$" "${launcher}" "${rom_real}" > "${state}.tmp" \
         && mv -f "${state}.tmp" "${state}"
 else
     rm -f "${state}"

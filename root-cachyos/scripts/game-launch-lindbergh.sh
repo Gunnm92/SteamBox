@@ -90,7 +90,7 @@ for f in "${dir}"/*; do
 done
 
 # Pas d'exec : le montage doit être défait à la fin de la partie. Le loader
-# tourne en arrière-plan pour que SIGTERM (Hotkey + Start, svc-pad-hotkeys)
+# tourne en arrière-plan pour que SIGTERM (Start + Select, svc-pad-hotkeys)
 # arrive tout de suite à ce script, qui le relaie (cleanup).
 cd "${dir}"
 /usr/local/bin/lindbergh --config "${ini}" &

@@ -100,13 +100,18 @@ set_cfg "input_joypad_driver" "sdl2"
 # EmulationStation. Bouton de raccourci = PS (transmis par Moonlight,
 # vérifié en direct). Numéros = pilote sdl2 (profil officiel "PS5
 # Controller") : 1 Rond, 4 Share, 5 PS, 6 Options, 9 L1, 10 R1.
-#   PS + Options : quitter        PS + Rond : menu RetroArch
+#   PS + Rond    : menu RetroArch
 #   PS + R1      : sauvegarder    PS + L1   : charger
 set_cfg "input_enable_hotkey_btn" "5"
-set_cfg "input_exit_emulator_btn" "6"
 set_cfg "input_menu_toggle_btn" "1"
 set_cfg "input_save_state_btn" "10"
 set_cfg "input_load_state_btn" "9"
+# Quitter : Start + Select, comme partout ailleurs (20/12, demande
+# utilisateur ; avant : PS + Options). 4 = INPUT_COMBO_START_SELECT, lu sans
+# touche de raccourci. Un seul appui : quit_press_twice en demandait deux.
+set_cfg "input_exit_emulator_btn" "nul"
+set_cfg "input_quit_gamepad_combo" "4"
+set_cfg "quit_press_twice" "false"
 
 # Garde de propriétaire (audit F4, 05/09, même motif qu'init_system.sh) :
 # ce chown -R tournait inconditionnellement à CHAQUE boot sur un dossier

@@ -1,5 +1,19 @@
 # Done
 
+## TASK-014: Start + Select pour quitter un jeu, partout
+**Priority:** P2 | **Tags:** manette, retroarch, arcade
+**Updated:** 2026-12-20 09:36
+
+Demandé le 20/12 : un seul raccourci de sortie. Le loader d'arcade de RGS utilise déjà Select + Start ; le reste utilisait PS + Start.
+
+### Plan
+
+Fait le 20/12, validé en vrai (RetroArch, arcade, jeux Windows) :
+- pad-exit-watcher.py : Start + Select remplace PS + Start ; le loader de RGS (.squashfs, .windowsloader) se ferme lui-même, repli après 10 s.
+- init_retroarch.sh : input_quit_gamepad_combo = 4 (Start + Select), PS + Options retiré, quit_press_twice désactivé. PS garde menu et sauvegardes.
+- Jeux Windows : le prefix visé avait déménagé le 06/12. game-launch.sh écrit launcher=wsquashfs, le surveillant envoie SIGUSR1 à wsquashfs-launcher (mécanisme de --stop) ; processus Wine restants tués après 30 s. Vaut aussi pour Alt + F4.
+
+---
 ## TASK-013: Windows arcade loader : jeux .squashfs et manette dans EmulationStation lancée par Moonshine
 **Priority:** P1 | **Tags:** arcade, moonshine, manette
 **Updated:** 2026-12-20 09:05

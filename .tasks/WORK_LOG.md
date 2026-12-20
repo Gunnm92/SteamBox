@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-014 — 2026-12-20
+**What:** Start + Select quitte le jeu partout (RetroArch, émulateurs, arcade, jeux Windows), à la place de PS + Start.
+**Decisions:** Jeux Windows fermés par wsquashfs-launcher lui-même (SIGUSR1), plus par le chemin du prefix, qui avait changé le 06/12.
+**Outcome:** Validé en vrai par Moonlight.
+
+---
+
 ## TASK-013 — 2026-12-20
 **What:** Jeux du Windows arcade loader, son des vidéos et PS + Start dans EmulationStation lancée par Moonshine.
 **Decisions:** `unshare` imbriqué pour le montage FUSE en bac à sable ; surveillance de la manette dans la session d'ES ; disposition borne de RGS gardée.
