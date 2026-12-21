@@ -1,5 +1,16 @@
 # Done
 
+## TASK-017: Masquer vkcube et vkcubepp du menu du bureau
+**Priority:** P3
+**Updated:** 2026-12-21 22:26
+
+vulkan-tools 1.4.370 (17/12) installe désormais vkcube.desktop et vkcubepp.desktop : deux entrées « Vulkan Cube » sont apparues dans le menu après le build du 20/12. Garder les commandes (diagnostic Vulkan), masquer seulement les raccourcis avec NoDisplay=true.
+
+### Plan
+
+Fait : Dockerfile.cachyos ajoute NoDisplay=true à vkcube.desktop et vkcubepp.desktop (fichier absent ignoré, NoDisplay existant forcé à true), avant update-desktop-database. sed testé sur des copies, make lint OK. Appliqué aussi dans le conteneur en cours (kbuildsycoca6). Commandes vkcube/vulkaninfo conservées.
+
+---
 ## TASK-016: Thèmes d'EmulationStation dans /userdata/themes, comme Batocera
 **Priority:** P3 | **Tags:** emulationstation, stockage
 **Updated:** 2026-12-20 14:01

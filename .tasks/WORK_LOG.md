@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-017 — 2026-12-21
+**What:** Raccourcis « Vulkan Cube » (vkcube, vkcubepp) masqués du menu par NoDisplay=true.
+**Decisions:** Ajoutés par vulkan-tools 1.4.370 ; commandes gardées pour le diagnostic Vulkan.
+**Outcome:** Appliqué aussi dans le conteneur en cours.
+
+---
+
 ## TASK-016 — 2026-12-20
 **What:** Thèmes d'EmulationStation (7,6 Go) déplacés de l'appdata vers `/userdata/themes`, comme Batocera.
 **Decisions:** `emulationstation.ini` (`themes=`, `root=`) écrit au démarrage plutôt que des liens ou une recompilation ; `rgs-update` et `es-systems-gen` suivent `THEMES_DIR`.

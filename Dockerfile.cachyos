@@ -1286,6 +1286,20 @@ RUN for f in /usr/share/applications/dolphin-emu.desktop \
         [ -f "$f" ] && sed -i 's/^Categories=Game;Emulator;/Categories=Game;/' "$f" || true; \
     done
 
+# vulkan-tools 1.4.370 (17/12) installe des raccourcis pour ses démos :
+# deux entrées « Vulkan Cube » apparaissaient dans le menu du bureau. On
+# garde les commandes (vkcube, vulkaninfo : diagnostic Vulkan), on masque
+# seulement les raccourcis (TASK-017).
+RUN for f in /usr/share/applications/vkcube.desktop \
+             /usr/share/applications/vkcubepp.desktop; do \
+        [ -f "$f" ] || continue; \
+        if grep -q '^NoDisplay=' "$f"; then \
+          sed -i 's/^NoDisplay=.*/NoDisplay=true/' "$f"; \
+        else \
+          sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$f"; \
+        fi; \
+    done
+
 # Rafraîchit la base des .desktop (/usr/share/applications) — au cas où le
 # menu XFCE (garcon) ne les reprendrait pas correctement sans ça, non
 # confirmé en direct mais coût nul.
