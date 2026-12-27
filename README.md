@@ -94,10 +94,9 @@ taille de la fenêtre du navigateur.
 - **Jeux** : Steam (+ gamescope), Heroic (Epic/GOG/Amazon, AppImage via AppManager), Wine-tkg +
   DXVK + VKD3D-Proton, wsquashfs-launcher (paquets Batocera) avec wine-tkg
   (arcade) et umu (jeux PC ; DualSense et vibration). Les Proton ne sont pas
-  dans l'image : `wsquashfs-launcher --setup proton-cachyos` (Proton par
-  défaut, UMU-Proton en repli avec `--setup`) et `--setup ge-proton` les
-  installent dans `/config/.local/share/Steam/compatibilitytools.d`, vus
-  aussi par Steam.
+  dans l'image : `wsquashfs-launcher --setup ge-proton` (Proton par défaut, le
+  même au bureau et sous Steam) et `--setup proton-cachyos` les installent dans
+  `/config/.local/share/Steam/compatibilitytools.d`, vus aussi par Steam.
 - **Génération d'images** : [MAKO Renderer](https://github.com/eugeniosegala/MAKO),
   couche Vulkan (jeux Vulkan, DXVK et VKD3D-Proton, émulateurs en rendu
   Vulkan ; pas l'OpenGL), 64 et 32 bits. Modèle MAKO FG libre, sans DLL

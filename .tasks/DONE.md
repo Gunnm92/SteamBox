@@ -1,5 +1,16 @@
 # Done
 
+## TASK-018: GE-Proton en priorité partout (run-exe, documentation)
+**Priority:** P1 | **Tags:** proton, shaders
+**Updated:** 2026-12-27 09:11
+
+Demande du 27/12/2026 : proton-cachyos sur le bureau et GE-Proton sous Steam, chaque changement de Proton relance le calcul des shaders. GE-Proton en priorité partout. Le choix pour les jeux est dans wsquashfs-launcher (tâche du même jour dans son dépôt) ; ici : `run-exe.sh`, README, commentaires du Dockerfile.
+
+### Plan
+
+Fait le 27/12 : `run-exe.sh` prend le GE-Proton le plus récent, puis proton-cachyos ; `proton.conf` l'emporte toujours (4 cas essayés avec un faux umu, shellcheck OK). README et commentaire du Dockerfile à jour. Effectif au prochain `make push`. Les jeux `.wsquashfs` dépendent de TASK-055 de wsquashfs-launcher.
+
+---
 ## TASK-017: Masquer vkcube et vkcubepp du menu du bureau
 **Priority:** P3
 **Updated:** 2026-12-21 22:26

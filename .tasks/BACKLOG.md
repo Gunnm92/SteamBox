@@ -3,7 +3,7 @@
 
 ## TASK-015: Sortir du SSD les fichiers peu utilisés du home (appdata jamais déplacé par le mover Unraid)
 **Priority:** P3 | **Tags:** unraid, stockage
-**Updated:** 2026-12-20 13:54
+**Updated:** 2026-12-20 14:05
 
 Demandé le 20/12, analyse seulement : rien n'a été modifié.
 
@@ -57,12 +57,15 @@ Le plus gros est donc **régénérable ou en double**, pas « froid » : le move
 
 ### Plan
 
-Nettoyage (option 3) fait le 20/12 à la demande de l'utilisateur, home de 204 à 142 Go (`du`) :
-- 16 copies d'`Orbitals_code.so` supprimées (42 Go), vérifiées identiques en taille et date à l'original de `/userdata/roms/recomp/Orbitals` ; dernier lancement, journaux et `save/` gardés. Le lanceur en recrée une à chaque lancement.
-- Baloo désactivé et index supprimé (19 Go, 4,2 millions de fichiers). Retour : `balooctl6 enable`. Réglage dans `/config/.config/baloofilerc`, pas dans l'image.
+Fait le 20/12, home de 204 à environ 134 Go :
+- 16 copies d'`Orbitals_code.so` supprimées (42 Go) ; dernier lancement, journaux et `save/` gardés. Le lanceur en recrée une à chaque lancement.
+- Baloo désactivé et index supprimé (19 Go). Retour : `balooctl6 enable`. Réglage dans `/config/.config/baloofilerc`, pas dans l'image.
 - Modèle IA de Chrome supprimé (4 Go) ; Chrome peut le retélécharger.
+- Thèmes d'EmulationStation déplacés vers `/userdata/themes` (7,6 Go, TASK-016).
 
-Reste à décider : caches de shaders des jeux plus joués, `.wine`, Heroic, puis option 2 si elle garde un intérêt (objectif utilisateur : environ 100 Go).
+Décision de l'utilisateur le 20/12 : on s'arrête là, tâche gardée pour plus tard, peu de gain restant.
+
+Pistes à la reprise : cache VODKA (25 Go, si GTA 6 n'est plus joué), shaders `.wsquashfs` (12 Go), `.wine` (9,7 Go, à inspecter), Heroic (2,2 Go, sauvegardes à migrer d'abord), puis option 2 si elle garde un intérêt.
 
 ---
 ## TASK-003: Chantier steambox-games (routeur de jeux en Go)

@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-018 — 2026-12-27
+**What:** `run-exe` prend le GE-Proton le plus récent, proton-cachyos en repli ; README et Dockerfile à jour.
+**Decisions:** Même Proton au bureau et sous Steam, pour ne pas recalculer les shaders ; les jeux dépendent de TASK-055 de wsquashfs-launcher.
+**Outcome:** Dans l'image au prochain `make push`.
+
+---
+
 ## TASK-017 — 2026-12-21
 **What:** Raccourcis « Vulkan Cube » (vkcube, vkcubepp) masqués du menu par NoDisplay=true.
 **Decisions:** Ajoutés par vulkan-tools 1.4.370 ; commandes gardées pour le diagnostic Vulkan.

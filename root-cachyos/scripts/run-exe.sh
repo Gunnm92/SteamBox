@@ -7,9 +7,10 @@
 #   run-exe PROGRAMME.exe [arguments…]        (ou double-clic dans Thunar)
 #
 # Proton : PROTON dans ~/.config/steambox/proton.conf (nom d'un dossier des
-# compatibilitytools.d, ou chemin complet) ; sinon le proton-cachyos le plus
-# récent de l'image. Les jeux d'arcade 32 bits (wine-tkg, préfixes win32) ne
-# passent pas par ici : Proton ne lance pas ces préfixes (voir Dockerfile).
+# compatibilitytools.d, ou chemin complet) ; sinon le GE-Proton le plus récent,
+# comme wsquashfs-launcher, puis proton-cachyos. Les jeux d'arcade 32 bits
+# (wine-tkg, préfixes win32) ne passent pas par ici : Proton ne lance pas ces
+# préfixes (voir Dockerfile).
 # Préfixe : ~/.local/share/steambox/wine/default (WINEPREFIX=… pour un autre).
 # Journal : ~/.cache/steambox/run-exe/<programme>.log
 set -euo pipefail
@@ -25,9 +26,10 @@ dirs=("${HOME}/.local/share/Steam/compatibilitytools.d" /usr/share/steam/compati
 if [[ -n "$PROTON" && "$PROTON" != /* ]]; then
     for d in "${dirs[@]}"; do [[ -d "$d/$PROTON" ]] && { PROTON="$d/$PROTON"; break; }; done
 fi
-if [[ -z "$PROTON" ]]; then
-    PROTON="$(for d in "${dirs[@]}"; do ls -d "$d"/proton-cachyos* 2>/dev/null; done | sort -V | tail -n 1 || true)"
-fi
+for family in GE-Proton proton-cachyos; do
+    [[ -z "$PROTON" ]] || break
+    PROTON="$(for d in "${dirs[@]}"; do ls -d "$d/$family"* 2>/dev/null; done | sort -V | tail -n 1 || true)"
+done
 if [[ -n "$PROTON" ]]; then export PROTONPATH="$PROTON"; fi   # sinon : umu choisit
 
 export WINEPREFIX="${WINEPREFIX:-${HOME}/.local/share/steambox/wine/default}"

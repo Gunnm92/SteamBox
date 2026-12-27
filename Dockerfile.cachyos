@@ -326,10 +326,11 @@ RUN sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf && \
 # Proton (Heroic, Steam) via umu-run et le script proton, comme Heroic — le
 # seul binaire wine de Proton donnait écran noir puis plantage sur Kingdom
 # Hearts III. Aucun Proton dans l'image depuis le 20/11 (proton-cachyos-slr
-# et UMU-Proton, ~3 Go, retirés) : « wsquashfs-launcher --setup
-# proton-cachyos » installe le Proton par défaut (release GitHub de CachyOS,
-# SHA-512) dans ~/.local/share/Steam/compatibilitytools.d, donc dans /config,
-# vu aussi par Steam ; UMU-Proton et GE-Proton de la même façon. Une version
+# et UMU-Proton, ~3 Go, retirés) : « wsquashfs-launcher --setup ge-proton »
+# installe le Proton par défaut (GE-Proton depuis le 27/12, le même au bureau
+# et sous Steam : en changer recalcule les shaders ; release GitHub, SHA-512)
+# dans ~/.local/share/Steam/compatibilitytools.d, donc dans /config, vu aussi
+# par Steam ; proton-cachyos et UMU-Proton de la même façon. Une version
 # de Proton ne suit plus le rythme des mises à jour de l'image, et une
 # release au nommage changé (UMU-Proton 11.0-2e, -x86_64) ne casse plus le
 # build. proton-cachyos exige une pile limitée (8 Mo, posée dans les services
