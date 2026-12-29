@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-022 — 2026-12-29
+**What:** `pipewire-pulse` et WirePlumber attendent que PipeWire réponde, PipeWire attend le bus de session (`wait_socket`).
+**Decisions:** Attente d'une vraie connexion, comme `svc-plasma` : une dépendance s6 ne garantit pas qu'un service est prêt.
+**Outcome:** Vérifié au démarrage de la nouvelle image : puits « selkies » créé, plus d'erreur de connexion au journal.
+
+---
+
 ## TASK-020 — 2026-12-29
 **What:** Image envoyée avec Moonshine 0.24 (`v0.24.0-ds6`, `main` de hgaiser sans modification) ; `dualsense = "usbip"` retiré de la configuration par défaut.
 **Decisions:** La DualSense USB est le comportement par défaut de Moonshine, rien à régler.

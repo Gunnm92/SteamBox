@@ -72,8 +72,10 @@ ulimit -S -s 8192 2>/dev/null || true
 # gardé par le navigateur.
 # env -u WAYLAND_DISPLAY/DISPLAY : hérités de l'ENV du Dockerfile, ils
 # feraient passer Selkies pour un client d'un autre compositeur.
-exec runuser -u arcade -- env -u WAYLAND_DISPLAY -u DISPLAY \
-    HOME=/home/arcade USER=arcade XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}" \
+# s6-setuidgid (29/12), pas runuser : PAM y remet à 0 les limites nice et
+# rtprio du conteneur, et la capture vidéo restait en priorité normale.
+exec s6-setuidgid arcade env -u WAYLAND_DISPLAY -u DISPLAY \
+    HOME=/home/arcade USER=arcade LOGNAME=arcade XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}" \
     SELKIES_WAYLAND=true SELKIES_PORT=6080 SELKIES_ADDR=0.0.0.0 \
     SELKIES_ENABLE_HTTPS=true \
     SELKIES_HTTPS_CERT="${CERT_DIR}/cert.pem" SELKIES_HTTPS_KEY="${CERT_DIR}/key.pem" \

@@ -1,5 +1,17 @@
 # Done
 
+## TASK-022: Son du bureau : pipewire-pulse et WirePlumber démarrés avant PipeWire
+**Priority:** P3
+**Updated:** 2026-12-29 12:18
+
+Aux démarrages de 12 h 53 et 13 h 06 le 29/12, `pipewire-pulse` s'est lancé avant que `pipewire` accepte des connexions : le puits « selkies » n'était pas créé (`can't run command load-module`), et WirePlumber s'arrêtait une première fois. Sans gravité : Selkies recrée le puits à l'ouverture du bureau, le son marchait.
+
+### Plan
+
+- Livré le 29/12 (5fe0a6d, image `sha256:b3950afa7a5b…`) : `wait_socket` dans `steambox-env.sh` ; `svc-pipewire` attend le bus de session, `svc-pipewire-pulse` et `svc-wireplumber` attendent `pipewire-0` (15 s au plus, puis s6 relance).
+- Vérifié en jetable avec l'ordre de démarrage inversé, puis dans SteamBox au démarrage de 13 h 17 : puits « selkies » créé, aucune erreur de connexion à PipeWire ou au bus.
+
+---
 ## TASK-020: Moonshine 0.24 : image à jour, DualSense USB par défaut
 **Priority:** P2
 **Updated:** 2026-12-29 10:21

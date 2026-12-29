@@ -12,7 +12,9 @@ XDG_RUNTIME_DIR="/run/user/$(id -u arcade)"
 # PipeWire prêt (29/12) : sinon WirePlumber s'arrête, et s6 le relance.
 wait_socket "${XDG_RUNTIME_DIR}/pipewire-0" wireplumber || exit 1
 
-exec runuser -u arcade -- \
-    env HOME=/home/arcade XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}" \
+# s6-setuidgid (29/12), pas runuser : PAM y remet à 0 la limite rtprio du
+# conteneur, et WirePlumber n'avait pas la priorité temps réel.
+exec s6-setuidgid arcade \
+    env HOME=/home/arcade USER=arcade LOGNAME=arcade XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus" \
     wireplumber

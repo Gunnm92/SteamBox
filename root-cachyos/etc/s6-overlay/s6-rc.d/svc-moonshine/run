@@ -37,7 +37,8 @@ ulimit -S -s 8192 2>/dev/null || true
 # relance, mais seulement si ce PID est bien un dbus-daemon de CE bus.
 BUS="${XDG_RUNTIME_DIR}/bus-moonshine"
 OLD_PID=$(cat "${BUS}.pid" 2>/dev/null)
-OLD_CMD=$(tr '\0' ' ' < "/proc/${OLD_PID:-0}/cmdline" 2>/dev/null)
+# 2>/dev/null AVANT la lecture (29/12) : sinon l'erreur d'un PID absent sort.
+OLD_CMD=$(tr '\0' ' ' 2>/dev/null < "/proc/${OLD_PID:-0}/cmdline")
 if [[ "${OLD_PID}" =~ ^[0-9]+$ ]] \
     && [ "$(cat "/proc/${OLD_PID}/comm" 2>/dev/null)" = dbus-daemon ] \
     && [[ "${OLD_CMD}" == *"unix:path=${BUS} "* ]]; then
