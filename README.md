@@ -85,9 +85,23 @@ Jaquettes Moonlight dans le style de Wolf (Games on Whales, MIT) :
 
 ### Steam Remote Play / Steam Link
 
-Lancer **Steam (Bureau)** sur le bureau navigateur (Selkies) ; Steam capture
-le Plasma de ce bureau par le portail KDE (validé le 04/12). L'image a la
-taille de la fenêtre du navigateur.
+Lancer **Steam (Steam Link)** depuis le menu du bureau navigateur, puis se
+connecter depuis l'appareil. Steam Big Picture s'ouvre dans un gamescope sans
+écran, indépendant du navigateur (qui peut être fermé ensuite), à la dernière
+résolution et fréquence demandées par un appareil Steam Link (1920x1080 à
+120 Hz la première fois).
+
+| | |
+|---|---|
+| Script | [steam-link-launch.sh](root-cachyos/scripts/steam-link-launch.sh) |
+| Changer de résolution ou d'appareil | se connecter une fois, puis relancer le raccourci : il propose de rouvrir la session à la nouvelle taille (Steam est fermé puis relancé) |
+| Arrêt | relancer le raccourci (quitter Steam depuis l'appareil ne suffit pas : Steam se relance tout seul) |
+| Un seul Steam | la session ferme, après accord, le Steam du bureau ou de Moonlight ; tant qu'elle est ouverte, Steam n'est pas disponible ailleurs |
+| Proton | sous gamescope, wsquashfs-launcher remplace Proton-CachyOS choisi par défaut par GE-Proton (écran noir sinon) |
+| Journal | `~/.cache/steambox/steam-link.log` |
+
+**Steam (Bureau)** reste utilisable avec Steam Link, mais l'image y a la taille
+de la fenêtre du navigateur.
 
 ## Contenu de l'image
 

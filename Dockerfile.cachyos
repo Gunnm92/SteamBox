@@ -880,6 +880,13 @@ RUN printf '[Desktop Entry]\nType=Application\nName=Steam\nExec=/usr/local/bin/s
 RUN printf '[Desktop Entry]\nType=Application\nName=Steam (Bureau)\nExec=env QT_QPA_PLATFORM=xcb /usr/local/bin/steam\nIcon=steam\nTerminal=false\nCategories=Game;\n' \
       > /usr/share/applications/steam-desktop.desktop
 
+# "Steam (Steam Link)" (29/12) — Steam Big Picture dans un gamescope sans écran,
+# à la dernière résolution demandée par un appareil Steam Link. Sur le bureau
+# navigateur, Steam capturait l'écran de Selkies, à la taille de sa fenêtre.
+# Voir steam-link-launch.sh.
+RUN printf '[Desktop Entry]\nType=Application\nName=Steam (Steam Link)\nExec=/usr/local/bin/scripts/steam-link-launch.sh\nIcon=steam\nTerminal=false\nCategories=Game;\n' \
+      > /usr/share/applications/steam-link.desktop
+
 # "Retour au bureau" — ferme gamescope (et Steam avec) pour retrouver le
 # bureau Plasma en dessous, sans dépendre du menu Quitter de Steam.
 RUN printf '[Desktop Entry]\nType=Application\nName=Retour au bureau\nExec=/usr/local/bin/scripts/exit-to-desktop.sh\nIcon=go-home\nTerminal=false\nCategories=System;\n' \

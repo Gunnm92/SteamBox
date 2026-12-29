@@ -27,9 +27,15 @@ def display_alive(n):
     """
     for addr in (f"{X11_DIR}/X{n}", f"\0{X11_DIR}/X{n}"):
         s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        # Sans attente (29/12) : l'affichage d'initialisation d'un autre KWin
+        # (:1 du bureau) écoute mais n'accepte plus personne. Chaque essai
+        # restait dans sa file ; pleine, elle bloquait le lancement sans fin.
+        s.setblocking(False)
         try:
             s.connect(addr)
             return True
+        except BlockingIOError:
+            return True         # file pleine : quelqu'un écoute
         except OSError:
             pass
         finally:

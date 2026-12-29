@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-019 — 2026-12-29
+**What:** Raccourci « Steam (Steam Link) » : Steam dans un gamescope sans écran, à la dernière résolution demandée par l'appareil.
+**Decisions:** gamescope plutôt qu'un KWin invisible (menu qui coupait l'image, plantages de Galactic Racer) ; changer de taille = relancer le raccourci.
+**Outcome:** Validé sur l'iPad en 1920x1080 et 2732x2048. Dans l'image au prochain `make push`.
+
+---
+
 ## TASK-018 — 2026-12-27
 **What:** `run-exe` prend le GE-Proton le plus récent, proton-cachyos en repli ; README et Dockerfile à jour.
 **Decisions:** Même Proton au bureau et sous Steam, pour ne pas recalculer les shaders ; les jeux dépendent de TASK-055 de wsquashfs-launcher.

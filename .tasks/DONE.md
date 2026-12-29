@@ -1,5 +1,28 @@
 # Done
 
+## TASK-019: Steam Link : session à part, à la dernière résolution demandée par le client
+**Priority:** P2 | **Tags:** steam-link, gamescope, selkies
+**Updated:** 2026-12-29 02:26
+
+Demandé le 29/12. Steam Link passe par « Steam (Bureau) » sur le Plasma de Selkies, et l'image ne s'affiche pas correctement.
+
+**Causes (journaux des essais iPad du 29/12, 2 h 13 à 2 h 18)**
+- Steam capture le bureau entier, qui a la taille de la fenêtre du navigateur : l'iPad demande 2732x2048, Steam envoie 1550x918.
+- À l'ouverture du menu Steam, Steam ne capture plus que la fenêtre du menu (`MainMenu`, 960 px de large) : `setting capture size 960x1080` à chaque ouverture.
+
+**Décisions de l'utilisateur**
+- La session prend la résolution demandée par Steam Link à la connexion.
+- Démarrage à la demande, par un raccourci.
+
+### Plan
+
+- Livré : raccourci « Steam (Steam Link) » (`steam-link-launch.sh`), Steam dans `gamescope --backend headless -e`, à la dernière résolution demandée par un appareil (journaux de Steam). Changer de taille = relancer le raccourci (choix de l'utilisateur, 29/12).
+- Abandonné : KWin invisible (`--virtual`) avec résolution à chaud. Steam y réduisait l'image à la fenêtre de son menu, même sans les options du Steam Deck ; Star Wars Galactic Racer y plantait (Proton-CachyOS et GE-Proton).
+- Validé sur l'iPad (29/12) : flux 1920x1080 à 119 images/s, Galactic Racer (jusqu'à 7 min 30) et God of War Ragnarök sans plantage ; session rouverte par le lanceur, flux reçu en 2732x2048.
+- `kwin-launch.py` : recherche d'un affichage libre sans blocage (défaut antérieur, trouvé pendant les essais).
+- Dockerfile (raccourci), README. Dans l'image au prochain `make push`.
+
+---
 ## TASK-018: GE-Proton en priorité partout (run-exe, documentation)
 **Priority:** P1 | **Tags:** proton, shaders
 **Updated:** 2026-12-27 09:11
