@@ -171,7 +171,7 @@ Justification des règles cgroup — **toutes sont requises** :
   le démarrage du conteneur.
 
 **DualSense USB/IP (22/11, ds5-usbip ; Moonshine depuis le 02/12)** —
-Moonshine (`dualsense = "usbip"` dans son `config.toml`) crée une vraie
+Moonshine (par défaut, pour un client à haptiques HD) crée une vraie
 DualSense USB (HID + carte son 4 canaux) par vhci-hcd, pour les haptiques HD ;
 haptiques et haut-parleur passent par le flux Moonlight. Prérequis :
 - modules chargés **avant Docker**, dans `/boot/config/go` :

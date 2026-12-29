@@ -3,8 +3,8 @@
 # depuis le 07/12 (Sunshine, son KWin de streaming, le dongle HDMI et Avahi
 # retirés). Il fait son propre compositeur (une session par client, à sa
 # résolution), son serveur Pulse, sa découverte mDNS et son bac à sable
-# (bubblewrap). DualSense en USB/IP par vhci-hcd ([stream.control.gamepad]
-# dualsense = "usbip", init_moonshine.sh), droits sur attach/detach ouverts
+# (bubblewrap). DualSense en USB/IP par vhci-hcd (comportement par défaut
+# de Moonshine), droits sur attach/detach ouverts
 # par le oneshot init-vhci. Essai validé dans le conteneur moonshine-test
 # (moonshine-ds/test-local/run-test.sh), dont ce service reprend les étapes ;
 # le reste (groupe input de l'hôte, droits de /dev/uinput et /dev/uhid,

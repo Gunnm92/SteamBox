@@ -15,8 +15,8 @@ if [ ! -f "${CONF}" ]; then
     # [ui] allowed_networks : par défaut le panneau ne s'ouvre que depuis
     #   l'hôte lui-même ; les réseaux privés (LAN, WireGuard) en plus.
     # rate_control = "cbr" : réglage de l'essai moonshine-test (01/12).
-    # dualsense = "usbip" : vraie DualSense USB par vhci-hcd (haptiques HD,
-    #   haut-parleur), repli uhid si vhci-hcd n'est pas monté en écriture.
+    # DualSense (29/12) : rien à régler, Moonshine fait une vraie DualSense USB
+    #   par vhci-hcd pour les clients à haptiques HD, sinon une Bluetooth (uhid).
     # Applis (02/12, reprises de l'ancienne config Sunshine) : Moonshine
     #   ouvre chaque session à la résolution du client. Steam par le wrapper
     #   /usr/local/bin/steam de l'image (-steamos3 -steamdeck, vibrations PS5).
@@ -53,9 +53,6 @@ allowed_networks = ["127.0.0.1/32", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "1
 
 [stream.video]
 rate_control = "cbr"
-
-[stream.control.gamepad]
-dualsense = "usbip"
 
 [[application]]
 title = "Bureau Plasma"

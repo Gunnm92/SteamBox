@@ -3,7 +3,7 @@
 # l'archive sunshine-ds, init-sunshine-ds-vhci, retirée avec Sunshine) :
 # /sys/devices/platform/vhci_hcd.0/attach et detach ouverts au groupe input,
 # pour que Moonshine (arcade) branche la manette sans root
-# ([stream.control.gamepad] dualsense = "usbip", init_moonshine.sh). Toujours
+# (comportement par défaut de Moonshine). Toujours
 # exit 0 : sans vhci-hcd utilisable, Moonshine retombe sur uhid.
 D=/sys/devices/platform/vhci_hcd.0
 
