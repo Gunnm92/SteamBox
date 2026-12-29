@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-020 — 2026-12-29
+**What:** Image envoyée avec Moonshine 0.24 (`v0.24.0-ds6`, `main` de hgaiser sans modification) ; `dualsense = "usbip"` retiré de la configuration par défaut.
+**Decisions:** La DualSense USB est le comportement par défaut de Moonshine, rien à régler.
+**Outcome:** Conteneur à recréer dans Unraid ; essais en jeu dans moonshine-ds, TASK-023.
+
+---
+
 ## TASK-019 — 2026-12-29
 **What:** Raccourci « Steam (Steam Link) » : Steam dans un gamescope sans écran, à la dernière résolution demandée par l'appareil.
 **Decisions:** gamescope plutôt qu'un KWin invisible (menu qui coupait l'image, plantages de Galactic Racer) ; changer de taille = relancer le raccourci.

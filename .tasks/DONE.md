@@ -1,5 +1,18 @@
 # Done
 
+## TASK-020: Moonshine 0.24 : image à jour, DualSense USB par défaut
+**Priority:** P2
+**Updated:** 2026-12-29 10:21
+
+La DualSense USB est dans Moonshine depuis hgaiser/moonshine#347, active par défaut. L'ancienne valeur `dualsense = "usbip"` écrite par `init_moonshine.sh` n'existe plus : une installation neuve ne lirait pas sa configuration. L'image prend la dernière release `v*-ds*` de Gunnm92/moonshine-ds : la release issue du `main` de hgaiser (5683393) doit être publiée avant `make push`.
+
+### Plan
+
+- Livré le 29/12 : `dualsense = "usbip"` retiré de `init_moonshine.sh` (3f6e602), release `v0.24.0-ds6` de moonshine-ds, puis `make push` : image `sha256:807048234e0d…`, binaire Moonshine vérifié dans la couche envoyée.
+- Image d'avant : `sha256:4e79d87987bf9c93b5b508b67b7890b00dbb393a5b110b4d59b21b1b25aa9f54` (sans tag, récupérable tant que le registre n'est pas nettoyé).
+- Reste à recréer le conteneur dans Unraid ; essais en jeu suivis dans moonshine-ds, TASK-023.
+
+---
 ## TASK-019: Steam Link : session à part, à la dernière résolution demandée par le client
 **Priority:** P2 | **Tags:** steam-link, gamescope, selkies
 **Updated:** 2026-12-29 02:26
