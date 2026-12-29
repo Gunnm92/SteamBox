@@ -124,3 +124,18 @@ try:
 except OSError:
     sys.exit(1)' "$1" 2>/dev/null
 }
+
+# wait_socket <chemin> <service> : attend 15 s au plus que <chemin> réponde
+# (29/12). Une dépendance s6 garantit que le service d'avant est lancé, pas
+# qu'il est prêt (pas de notification-fd).
+wait_socket() {
+    local tries=150
+    until socket_live "$1"; do
+        tries=$((tries - 1))
+        if [ "${tries}" -le 0 ]; then
+            echo "[$2] $1 absent après 15 s — s6 va relancer."
+            return 1
+        fi
+        sleep 0.1
+    done
+}

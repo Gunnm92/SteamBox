@@ -4,6 +4,12 @@
 # wayland-session.sh en un vrai service s6 (audit M2, 05/09), même motif
 # que svc-pipewire/run et svc-wireplumber/run.
 XDG_RUNTIME_DIR="/run/user/$(id -u arcade)"
+# shellcheck source=../../../../scripts/steambox-env.sh
+. /usr/local/bin/scripts/steambox-env.sh
+
+# PipeWire prêt (29/12) : sinon le puits « selkies » n'est pas créé et la
+# sortie par défaut manque, jusqu'à ce que Selkies la refasse à l'ouverture.
+wait_socket "${XDG_RUNTIME_DIR}/pipewire-0" pipewire-pulse || exit 1
 
 exec runuser -u arcade -- \
     env HOME=/home/arcade XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}" \

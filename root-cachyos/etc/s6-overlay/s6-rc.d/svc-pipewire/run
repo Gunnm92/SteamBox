@@ -7,6 +7,11 @@
 # sessions Moonlight n'y passent pas : Moonshine a son propre serveur Pulse
 # (Sunshine, retiré le 07/12, capturait ici l'audio du stream).
 XDG_RUNTIME_DIR="/run/user/$(id -u arcade)"
+# shellcheck source=../../../../scripts/steambox-env.sh
+. /usr/local/bin/scripts/steambox-env.sh
+
+# Bus de session prêt (29/12) : sinon ses modules rt et portal échouent.
+wait_socket "${XDG_RUNTIME_DIR}/bus" pipewire || exit 1
 
 exec runuser -u arcade -- \
     env HOME=/home/arcade XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}" \
