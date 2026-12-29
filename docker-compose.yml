@@ -67,6 +67,10 @@ services:
     # besoin, retiré le 07/12). Figé à la CRÉATION du conteneur.
     ulimits:
       nice: 40
+      # Temps réel (SCHED_FIFO) pour PipeWire et ses clients, sans rtkit
+      # (29/12). Sans effet tant que l'hôte Unraid ne démarre pas avec
+      # rt_group_sched=0 : voir docs/deploiement-unraid.md.
+      rtprio: 95
       # Pile 8 Mo (30/09) : illimitée, Linux passe à la disposition mémoire
       # « legacy » — proton-cachyos ne démarre plus (wineboot tué par son
       # filtre seccomp), jeux 32 bits sans leurs grosses réservations.

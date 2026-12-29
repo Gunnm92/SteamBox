@@ -1272,7 +1272,10 @@ RUN groupadd -g "${PGID}" arcade 2>/dev/null || true && \
 # docker-compose ; il ne manquait que la capacité de fichier sur le binaire
 # réellement exécuté (comme pour Sunshine jusqu'au 07/12). PipeWire garde
 # bien cette capacité effective
-# (CapEff contient CAP_SYS_NICE, vérifié en direct le 22/09). Échec franc
+# (CapEff contient CAP_SYS_NICE, vérifié en direct le 22/09). Elle ne suffit
+# pas sous Unraid (29/12) : son noyau refuse SCHED_FIFO dans un conteneur
+# sans rt_group_sched=0 au démarrage de l'hôte (docs/deploiement-unraid.md) ;
+# PipeWire n'a alors que nice -11. Échec franc
 # (22/09) pour la même raison que Sunshine : un WARN noyé dans un log de
 # build de 12 Go n'est jamais lu.
 RUN setcap 'cap_sys_nice+ep' "$(readlink -f /usr/bin/pipewire)"

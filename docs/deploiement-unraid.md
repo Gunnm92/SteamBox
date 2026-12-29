@@ -107,7 +107,7 @@ est là (`PROTON_NO_NTSYNC=1` dans `ENV=` pour un jeu sous GE-Proton qui ne le s
 ```
 --runtime=nvidia --ipc=host --shm-size=2g
 --cap-add=SYS_NICE --cap-add=SYS_ADMIN --cap-add=NET_ADMIN
---ulimit nice=40 --ulimit stack=8388608
+--ulimit nice=40 --ulimit rtprio=95 --ulimit stack=8388608
 --group-add=71
 --device-cgroup-rule='c 13:* rmw'
 --device-cgroup-rule='c 226:* rmw'
@@ -151,6 +151,19 @@ Vérification : `docker exec SteamBox bash -c 'ulimit -s'` doit afficher
 peut descendre jusqu'à nice -20 sans privilège. Ajoutée pour les threads
 d'encodage de Sunshine (qui vidait ses capacités après son initialisation),
 retiré le 07/12 ; gardée pour Moonshine et les jeux.
+
+**`--ulimit rtprio=95` et `rt_group_sched=0` (29/12)** — priorité temps réel
+de PipeWire (bureau et sessions Moonshine). Il faut **les deux** :
+- le noyau d'Unraid est compilé avec `CONFIG_RT_GROUP_SCHED=y` : hors du
+  cgroup racine, donc dans tout conteneur, `SCHED_FIFO` est refusé (EPERM),
+  même en root avec `SYS_NICE`. Ajouter `rt_group_sched=0` à la ligne `append`
+  de l'entrée « Unraid OS » (Main > Flash > Syslinux Configuration), puis
+  redémarrer Unraid ;
+- `--ulimit rtprio=95` le permet ensuite aux processus sans capacité
+  (WirePlumber, clients PipeWire). rtkit n'est pas nécessaire.
+
+Sans cela, PipeWire se rabat sur nice -11. Vérification :
+`docker exec -u arcade SteamBox chrt -f 20 true` ne doit rien afficher.
 
 Justification des règles cgroup — **toutes sont requises** :
 
