@@ -13,6 +13,13 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-025 — 2027-01-02
+**What:** Traductions françaises de glibc, systemd, tar, binutils et gnulib-l10n rétablies dans l'image (absentes de la base CachyOS).
+**Decisions:** Réinstallation à la version exacte en place : par leur seul nom, glibc et binutils étaient rétrogradés. Simple avertissement en cas d'échec.
+**Outcome:** Essayé sur l'image de base, effectif au prochain `make push`. hadolint échoue déjà sur DL3007 (`:latest`), sans rapport.
+
+---
+
 ## TASK-024 — 2027-01-02
 **What:** Les langues de l'image survivent aux mises à jour de glibc dans le conteneur (un `pacman -Syu` faisait passer l'interface en anglais).
 **Decisions:** Locales inscrites dans `/etc/locale.gen` et compilées par `locale-gen`, au lieu de `localedef` seul ; anglais et français seulement (`EXTRA_LOCALES="fr_FR"`).

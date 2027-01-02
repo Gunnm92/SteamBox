@@ -1,5 +1,20 @@
 # Done
 
+## TASK-025: Traductions françaises manquantes des paquets de l'image de base (glibc, systemd, tar)
+**Priority:** P3 | **Tags:** image, locale
+**Updated:** 2027-01-02 17:03
+
+Constaté le 02/01/2027 dans le conteneur : « No such file or directory » reste en anglais. Quatre traductions manquent : glibc (libc.mo), gnulib-l10n, systemd, tar. Ces paquets viennent de l'image de base CachyOS, installée sans traductions, et ne sont réextraits que s'ils sont mis à jour pendant le build.
+
+### Plan
+
+- `Dockerfile.cachyos`, étape 1 : les paquets à qui un `.mo` français manque sont réinstallés, à la version exacte déjà en place et dans le dépôt qui la propose (`core/glibc`…). Réinstallés par leur seul nom, glibc et binutils étaient rétrogradés (cachyos-v3 en retard sur core).
+- Simple avertissement si ça échoue : une traduction ne bloque pas un build.
+- Essai sur l'image de base dans un conteneur jetable : 5 paquets réinstallés, aucune version changée, « Aucun fichier ou dossier de ce nom ». Pas de build.
+- `make lint` : shellcheck OK ; hadolint échoue sur DL3007 (`cachyos-v3:latest`), déjà le cas avant ce changement.
+- Effet dans SteamBox au prochain `make push`.
+
+---
 ## TASK-024: Le français disparaît après une mise à jour de glibc dans le conteneur
 **Priority:** P1 | **Tags:** image, locale
 **Updated:** 2027-01-02 06:54

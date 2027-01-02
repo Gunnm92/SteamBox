@@ -367,6 +367,14 @@ RUN sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf && \
 # réseau par processus de Mission Center (capacités posées plus bas, 1a3b'').
 # webkit2gtk-4.1 (14/12, demande utilisateur) : fournit libwebkit2gtk-4.1.so.0,
 # exigée par les applis GTK/Tauri qui affichent une vue web (absente jusque-là).
+# Traductions de l'image de base (02/01) : ses paquets y sont installés sans
+# elles, et --needed ne les réinstalle pas — glibc (« No such file or
+# directory » en anglais partout), systemd, tar et gnulib-l10n restaient sans
+# français. Ceux à qui un .mo français manque sont réinstallés (NoExtract,
+# section 0, laisse passer le français), à la version EXACTE déjà en place,
+# dans le dépôt qui la propose : par son seul nom, glibc était rétrogradée
+# (base en core/glibc r118, cachyos-v3 encore en r98, essai du 02/01). Une
+# traduction ne vaut pas un build en échec : simple avertissement sinon.
 RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
       seatd libinput \
       plasma-desktop dolphin konsole kate plasma-pa pavucontrol mission-center nethogs \
@@ -410,6 +418,16 @@ RUN PKGS="sudo vim openssh curl wget tar xz git jq unzip rsync rclone \
       echo "pacman : miroirs CachyOS décalés, nouveau premier : $(grep -m1 '^Server' /etc/pacman.d/cachyos-mirrorlist)"; \
       sleep 60; \
     done && \
+    FR_PKGS=$(pacman -Ql | grep '/usr/share/locale/fr/LC_MESSAGES/.*\.mo$' | \
+      while read -r pkg file; do [ -e "${file}" ] || echo "${pkg}"; done | sort -u | \
+      while read -r pkg; do \
+        pacman -Sl | awk -v p="${pkg}" -v v="$(pacman -Q "${pkg}" | cut -d' ' -f2)" \
+          '$2 == p && $3 == v {print $1 "/" p; exit}'; \
+      done) && \
+    { [ -z "${FR_PKGS}" ] || pacman -S --noconfirm ${FR_PKGS} \
+      || echo "ATTENTION : traductions françaises non réinstallées (${FR_PKGS})"; } && \
+    { [ -f /usr/share/locale/fr/LC_MESSAGES/libc.mo ] \
+      || echo "ATTENTION : traduction française de glibc absente"; } && \
     rm -rf /var/cache/pacman/pkg/* && \
     mkdir -p /etc/samba && printf '[global]\n' > /etc/samba/smb.conf && \
     update-ca-trust && \
