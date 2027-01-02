@@ -1,5 +1,37 @@
 # Done
 
+## TASK-024: Le français disparaît après une mise à jour de glibc dans le conteneur
+**Priority:** P1 | **Tags:** image, locale
+**Updated:** 2027-01-02 06:54
+
+Après un `pacman -Syu` dans le conteneur (02/01/2027, 01:46), toute l'interface passe en anglais au redémarrage suivant.
+
+Cause : le Dockerfile compile les locales avec `localedef` sans les inscrire dans `/etc/locale.gen`. Le hook pacman de glibc relance `locale-gen`, qui efface `locale-archive` et ne recrée que les locales inscrites : aucune. `en_US.UTF-8`, langue par défaut de l'image, n'y est pas compilée non plus.
+
+### Plan
+
+- Dockerfile.cachyos, étape 1a2 : en_US et EXTRA_LOCALES inscrites dans /etc/locale.gen, compilées par locale-gen ; le build échoue si l'une manque
+- EXTRA_LOCALES réduit à fr_FR : anglais et français seulement, à la demande de l'utilisateur
+- docs/configuration.md et profiles/example/env mis à jour
+- Conteneur en service réparé de la même façon (sans recréation)
+- Vérifié dans un conteneur jetable : les locales survivent à un nouveau locale-gen, comme après une mise à jour de glibc
+- Reste : make push pour publier l'image
+
+---
+## TASK-023: Priorités de Selkies et WirePlumber refusées, message /proc/0 au démarrage
+**Priority:** P3
+**Updated:** 2026-12-29 12:30
+
+- `[pixelflux] Thread priority -15 refused` : `runuser` passe par PAM (`pam_limits`), qui remet à 0 les limites `nice` et `rtprio` du conteneur. Même cause pour WirePlumber, sans temps réel.
+- `./run: ligne 40: /proc/0/cmdline: Aucun fichier ou dossier` : `svc-moonshine` lit le PID 0 quand il n'y a pas d'ancien bus.
+
+### Plan
+
+- Livré le 29/12 (ba67d31, image `sha256:355c53c51c2f…`) : `svc-selkies` et `svc-wireplumber` par `s6-setuidgid` au lieu de `runuser` ; `svc-moonshine` ne sort plus d'erreur sans ancien bus.
+- Vérifié dans SteamBox : fils de Selkies en nice -15, `data-loop.0` de WirePlumber en `FF 83`, messages `pixelflux` et `/proc/0` disparus, bureau navigateur diffusé.
+- Laissé : `driverInitFileInfo` (runtime nvidia), systemd, polkit, clavier X11.
+
+---
 ## TASK-022: Son du bureau : pipewire-pulse et WirePlumber démarrés avant PipeWire
 **Priority:** P3
 **Updated:** 2026-12-29 12:18

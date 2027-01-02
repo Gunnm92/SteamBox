@@ -44,7 +44,8 @@ facultatives :
 | `LIBVA_DRIVER_NAME` | vide | `nvidia` sur GPU NVIDIA (AMD/Intel : détection libva) |
 
 Locales disponibles : `en_US` + `EXTRA_LOCALES` (build-arg, défaut
-`fr_FR de_DE es_ES it_IT pt_BR`).
+`fr_FR`). Elles sont inscrites dans `/etc/locale.gen` :
+une mise à jour de `glibc` dans le conteneur les recompile.
 
 **GPU AMD/Intel** : pilotes Mesa et encodage VA-API prévus, mais **non testés
 sur matériel** (développé et validé sur NVIDIA uniquement).

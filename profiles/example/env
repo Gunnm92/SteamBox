@@ -22,7 +22,7 @@
 
 # ── Langue ───────────────────────────────────────────────────────────────────
 # Locales disponibles dans l'image : en_US et EXTRA_LOCALES du Dockerfile
-# (fr_FR de_DE es_ES it_IT pt_BR par défaut).
+# (fr_FR par défaut).
 # LANG=en_US.UTF-8
 # LANGUAGE=en_US:en
 # Ex. français :

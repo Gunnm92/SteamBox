@@ -13,6 +13,20 @@ Top-level trace of completed work and key decisions. One entry per task moved to
 ---
 ```
 
+## TASK-024 — 2027-01-02
+**What:** Les langues de l'image survivent aux mises à jour de glibc dans le conteneur (un `pacman -Syu` faisait passer l'interface en anglais).
+**Decisions:** Locales inscrites dans `/etc/locale.gen` et compilées par `locale-gen`, au lieu de `localedef` seul ; anglais et français seulement (`EXTRA_LOCALES="fr_FR"`).
+**Outcome:** Conteneur en service réparé ; étape du Dockerfile rejouée dans un conteneur jetable. Image à publier (`make push`).
+
+---
+
+## TASK-023 — 2026-12-29
+**What:** Selkies et WirePlumber gardent les limites de priorité du conteneur ; plus de message `/proc/0` au démarrage de Moonshine.
+**Decisions:** `s6-setuidgid` au lieu de `runuser`, dont PAM remet `nice` et `rtprio` à 0.
+**Outcome:** Vérifié au démarrage de 13 h 29 : Selkies en nice -15, WirePlumber en temps réel 83, bureau navigateur diffusé.
+
+---
+
 ## TASK-022 — 2026-12-29
 **What:** `pipewire-pulse` et WirePlumber attendent que PipeWire réponde, PipeWire attend le bus de session (`wait_socket`).
 **Decisions:** Attente d'une vraie connexion, comme `svc-plasma` : une dépendance s6 ne garantit pas qu'un service est prêt.

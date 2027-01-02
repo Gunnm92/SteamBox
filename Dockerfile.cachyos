@@ -639,9 +639,16 @@ RUN rm -f /usr/share/dbus-1/system-services/org.freedesktop.UPower.service
 # standard d'Arch (risqué : glibc est la libc système, pas question d'en
 # changer). EXTRA_LOCALES (25/09) : liste séparée par des espaces, choisie
 # ensuite au lancement par LANG (voir docs/configuration.md). fetch suit
-# les "copy" des définitions : pt_BR reprend pt_PT, absent de l'image
-# ("cannot open locale definition file `pt_PT'", build du 25/09).
-ARG EXTRA_LOCALES="fr_FR de_DE es_ES it_IT pt_BR"
+# les "copy" des définitions : pt_BR, par exemple, reprend pt_PT, absent de
+# l'image ("cannot open locale definition file `pt_PT'", build du 25/09).
+# Français seul par défaut, en plus de l'anglais (02/01).
+# Locales inscrites dans /etc/locale.gen, pas seulement compilées (02/01) :
+# à chaque mise à jour de glibc dans le conteneur, son hook pacman relance
+# locale-gen, qui efface l'archive et ne recrée que les locales inscrites —
+# un pacman -Syu faisait passer toute l'interface en anglais. pacman garde ce
+# fichier modifié (le sien arrive en .pacnew). en_US : LANG par défaut de
+# l'image, à compiler aussi (glibc ne fournit que C.utf8).
+ARG EXTRA_LOCALES="fr_FR"
 RUN fetch() { \
       f="/usr/share/i18n/locales/$1"; \
       [ -f "$f" ] && return 0; \
@@ -650,8 +657,13 @@ RUN fetch() { \
         fetch "$dep" || return 1; \
       done; \
     } && \
-    for loc in ${EXTRA_LOCALES}; do \
-      fetch "${loc}" && localedef -i "${loc}" -f UTF-8 "${loc}.UTF-8" || exit 1; \
+    for loc in en_US ${EXTRA_LOCALES}; do \
+      fetch "${loc}" || exit 1; \
+      grep -q "^${loc}.UTF-8 UTF-8" /etc/locale.gen || echo "${loc}.UTF-8 UTF-8" >> /etc/locale.gen; \
+    done && \
+    locale-gen && \
+    for loc in en_US ${EXTRA_LOCALES}; do \
+      localedef --list-archive | grep -qx "${loc}.utf8" || { echo "FATAL: locale ${loc} absente"; exit 1; }; \
     done
 
 # ── 1a3. Schémas GSettings — non compilés au build (hook pacman bloqué par le
